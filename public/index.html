@@ -194,35 +194,1335 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 20px; 
   else root.FAMNET = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
-<script>/* 面白い事をyeah: ゲーム本体（ルール・進行）。tools/new_game.cjs が作った雛形。ここにゲームを書いていく。
- * ブラウザでは window.GAME、Node では module.exports。 */
+<script>/* 出典:
+ *  - 学年・読み: 文部科学省「音訓の小・中・高等学校段階別割り振り表（平成29年3月）」
+ *    https://www.mext.go.jp/a_menu/shotou/new-cs/1385768.htm
+ *    https://www.mext.go.jp/a_menu/shotou/new-cs/__icsFiles/afieldfile/2017/05/15/1385768.pdf（取得 2026-11-29, sha256 0bc189982a50122f…）
+ *    漢字の右の数字＝小学校学習指導要領（平成29年3月告示・2020年度施行）学年別漢字配当表の配当学年。
+ *    読みは同表で「小学校」に割り振られた音訓のみ（1字下げ＝特別・用法のごく狭い音訓は除外）。
+ *    利用条件: 文部科学省ウェブサイト利用規約 https://www.mext.go.jp/b_menu/1351168.htm
+ *    （出典記載で利用可）。本データは同表を編集・加工して作成したもので、文部科学省が作成したものではない。
+ *    読みが小学校割り振りに無い字（媛・岐・滋・阪）は常用漢字表の音訓（中学校割り振り）で、
+ *    1字下げしか無い字（岡・埼・栃・阜）はその音訓で補っている（生成ログ参照）。
+ *  - 訓の送り仮名の区切り（"."）: KANJIDIC2 — This data uses the KANJIDIC2 dictionary file,
+ *    the property of the Electronic Dictionary Research and Development Group (EDRDG),
+ *    used in conformance with the Group's licence (CC BY-SA 4.0).
+ *    https://www.edrdg.org/edrdg/licence.html / http://www.edrdg.org/kanjidic/kanjidic2.xml.gz（取得 2026-11-29）
+ *    このファイルは CC BY-SA 4.0 の下で提供される改変物（抽出・整形）を含む。
+ * 生成: tools/build_kanji_data.py（手で編集しない）
+ */
+(function (root) {
+  const data = {
+    source: "学年: 文部科学省「音訓の小・中・高等学校段階別割り振り表（平成29年3月）」の配当学年（小学校学習指導要領 平成29年告示 学年別漢字配当表、2020年度施行）https://www.mext.go.jp/a_menu/shotou/new-cs/__icsFiles/afieldfile/2017/05/15/1385768.pdf（取得 2026-11-29）。読み: 同表で小学校に割り振られた音訓（1字下げの特別な音訓は除外）。送り仮名の区切り: KANJIDIC2 (EDRDG, CC BY-SA 4.0) http://www.edrdg.org/kanjidic/kanjidic2.xml.gz（取得 2026-11-29）。",
+    grade: {
+      4: "愛案以衣位茨印英栄媛塩岡億加果貨課芽賀改械害街各覚潟完官管関観願岐希季旗器機議求泣給挙漁共協鏡競極熊訓軍郡群径景芸欠結建健験固功好香候康佐差菜最埼材崎昨札刷察参産散残氏司試児治滋辞鹿失借種周祝順初松笑唱焼照城縄臣信井成省清静席積折節説浅戦選然争倉巣束側続卒孫帯隊達単置仲沖兆低底的典伝徒努灯働特徳栃奈梨熱念敗梅博阪飯飛必票標不夫付府阜富副兵別辺変便包法望牧末満未民無約勇要養浴利陸良料量輪類令冷例連老労録",
+      5: "圧囲移因永営衛易益液演応往桜可仮価河過快解格確額刊幹慣眼紀基寄規喜技義逆久旧救居許境均禁句型経潔件険検限現減故個護効厚耕航鉱構興講告混査再災妻採際在財罪殺雑酸賛士支史志枝師資飼示似識質舎謝授修述術準序招証象賞条状常情織職制性政勢精製税責績接設絶祖素総造像増則測属率損貸態団断築貯張停提程適統堂銅導得毒独任燃能破犯判版比肥非費備評貧布婦武復複仏粉編弁保墓報豊防貿暴脈務夢迷綿輸余容略留領歴",
+      6: "胃異遺域宇映延沿恩我灰拡革閣割株干巻看簡危机揮貴疑吸供胸郷勤筋系敬警劇激穴券絹権憲源厳己呼誤后孝皇紅降鋼刻穀骨困砂座済裁策冊蚕至私姿視詞誌磁射捨尺若樹収宗就衆従縦縮熟純処署諸除承将傷障蒸針仁垂推寸盛聖誠舌宣専泉洗染銭善奏窓創装層操蔵臓存尊退宅担探誕段暖値宙忠著庁頂腸潮賃痛敵展討党糖届難乳認納脳派拝背肺俳班晩否批秘俵腹奮並陛閉片補暮宝訪亡忘棒枚幕密盟模訳郵優預幼欲翌乱卵覧裏律臨朗論",
+    },
+    readings: {
+      "愛": { on: ["アイ"], kun: [] },
+      "案": { on: ["アン"], kun: [] },
+      "以": { on: ["イ"], kun: [] },
+      "衣": { on: ["イ"], kun: [] },
+      "位": { on: ["イ"], kun: ["くらい"] },
+      "茨": { on: [], kun: ["いばら"] },
+      "印": { on: ["イン"], kun: ["しるし"] },
+      "英": { on: ["エイ"], kun: [] },
+      "栄": { on: ["エイ"], kun: ["さか.える"] },
+      "媛": { on: ["エン"], kun: [] },
+      "塩": { on: ["エン"], kun: ["しお"] },
+      "岡": { on: [], kun: ["おか"] },
+      "億": { on: ["オク"], kun: [] },
+      "加": { on: ["カ"], kun: ["くわ.える", "くわ.わる"] },
+      "果": { on: ["カ"], kun: ["は.たす", "は.てる", "は.て"] },
+      "貨": { on: ["カ"], kun: [] },
+      "課": { on: ["カ"], kun: [] },
+      "芽": { on: ["ガ"], kun: ["め"] },
+      "賀": { on: ["ガ"], kun: [] },
+      "改": { on: ["カイ"], kun: ["あらた.める", "あらた.まる"] },
+      "械": { on: ["カイ"], kun: [] },
+      "害": { on: ["ガイ"], kun: [] },
+      "街": { on: ["ガイ"], kun: ["まち"] },
+      "各": { on: ["カク"], kun: [] },
+      "覚": { on: ["カク"], kun: ["おぼ.える", "さ.ます", "さ.める"] },
+      "潟": { on: [], kun: ["かた"] },
+      "完": { on: ["カン"], kun: [] },
+      "官": { on: ["カン"], kun: [] },
+      "管": { on: ["カン"], kun: ["くだ"] },
+      "関": { on: ["カン"], kun: ["せき", "かか.わる"] },
+      "観": { on: ["カン"], kun: [] },
+      "願": { on: ["ガン"], kun: ["ねが.う"] },
+      "岐": { on: ["キ"], kun: [] },
+      "希": { on: ["キ"], kun: [] },
+      "季": { on: ["キ"], kun: [] },
+      "旗": { on: ["キ"], kun: ["はた"] },
+      "器": { on: ["キ"], kun: [] },
+      "機": { on: ["キ"], kun: [] },
+      "議": { on: ["ギ"], kun: [] },
+      "求": { on: ["キュウ"], kun: ["もと.める"] },
+      "泣": { on: [], kun: ["な.く"] },
+      "給": { on: ["キュウ"], kun: [] },
+      "挙": { on: ["キョ"], kun: ["あ.げる", "あ.がる"] },
+      "漁": { on: ["ギョ", "リョウ"], kun: [] },
+      "共": { on: ["キョウ"], kun: ["とも"] },
+      "協": { on: ["キョウ"], kun: [] },
+      "鏡": { on: ["キョウ"], kun: ["かがみ"] },
+      "競": { on: ["キョウ", "ケイ"], kun: [] },
+      "極": { on: ["キョク"], kun: [] },
+      "熊": { on: [], kun: ["くま"] },
+      "訓": { on: ["クン"], kun: [] },
+      "軍": { on: ["グン"], kun: [] },
+      "郡": { on: ["グン"], kun: [] },
+      "群": { on: ["グン"], kun: ["む.れる", "む.れ"] },
+      "径": { on: ["ケイ"], kun: [] },
+      "景": { on: ["ケイ"], kun: [] },
+      "芸": { on: ["ゲイ"], kun: [] },
+      "欠": { on: ["ケツ"], kun: ["か.ける", "か.く"] },
+      "結": { on: ["ケツ"], kun: ["むす.ぶ"] },
+      "建": { on: ["ケン"], kun: ["た.てる", "た.つ"] },
+      "健": { on: ["ケン"], kun: [] },
+      "験": { on: ["ケン"], kun: [] },
+      "固": { on: ["コ"], kun: ["かた.める", "かた.まる", "かた.い"] },
+      "功": { on: ["コウ"], kun: [] },
+      "好": { on: ["コウ"], kun: ["この.む", "す.く"] },
+      "香": { on: [], kun: ["か", "かお.り", "かお.る"] },
+      "候": { on: ["コウ"], kun: [] },
+      "康": { on: ["コウ"], kun: [] },
+      "佐": { on: ["サ"], kun: [] },
+      "差": { on: ["サ"], kun: ["さ.す"] },
+      "菜": { on: ["サイ"], kun: ["な"] },
+      "最": { on: ["サイ"], kun: ["もっと.も"] },
+      "埼": { on: [], kun: ["さい"] },
+      "材": { on: ["ザイ"], kun: [] },
+      "崎": { on: [], kun: ["さき"] },
+      "昨": { on: ["サク"], kun: [] },
+      "札": { on: ["サツ"], kun: ["ふだ"] },
+      "刷": { on: ["サツ"], kun: ["す.る"] },
+      "察": { on: ["サツ"], kun: [] },
+      "参": { on: ["サン"], kun: ["まい.る"] },
+      "産": { on: ["サン"], kun: ["う.む", "う.まれる"] },
+      "散": { on: ["サン"], kun: ["ち.る", "ち.らす", "ち.らかす", "ち.らかる"] },
+      "残": { on: ["ザン"], kun: ["のこ.る", "のこ.す"] },
+      "氏": { on: ["シ"], kun: [] },
+      "司": { on: ["シ"], kun: [] },
+      "試": { on: ["シ"], kun: ["こころ.みる"] },
+      "児": { on: ["ジ"], kun: [] },
+      "治": { on: ["ジ", "チ"], kun: ["おさ.める", "おさ.まる", "なお.る", "なお.す"] },
+      "滋": { on: ["ジ"], kun: [] },
+      "辞": { on: ["ジ"], kun: [] },
+      "鹿": { on: [], kun: ["しか"] },
+      "失": { on: ["シツ"], kun: ["うしな.う"] },
+      "借": { on: ["シャク"], kun: ["か.りる"] },
+      "種": { on: ["シュ"], kun: ["たね"] },
+      "周": { on: ["シュウ"], kun: ["まわ.り"] },
+      "祝": { on: ["シュク"], kun: ["いわ.う"] },
+      "順": { on: ["ジュン"], kun: [] },
+      "初": { on: ["ショ"], kun: ["はじ.め", "はじ.めて", "はつ"] },
+      "松": { on: ["ショウ"], kun: ["まつ"] },
+      "笑": { on: [], kun: ["わら.う"] },
+      "唱": { on: ["ショウ"], kun: ["とな.える"] },
+      "焼": { on: [], kun: ["や.く", "や.ける"] },
+      "照": { on: ["ショウ"], kun: ["て.る", "て.らす", "て.れる"] },
+      "城": { on: ["ジョウ"], kun: ["しろ"] },
+      "縄": { on: [], kun: ["なわ"] },
+      "臣": { on: ["シン", "ジン"], kun: [] },
+      "信": { on: ["シン"], kun: [] },
+      "井": { on: [], kun: ["い"] },
+      "成": { on: ["セイ"], kun: ["な.る", "な.す"] },
+      "省": { on: ["セイ", "ショウ"], kun: ["はぶ.く"] },
+      "清": { on: ["セイ"], kun: ["きよ.い", "きよ.まる", "きよ.める"] },
+      "静": { on: ["セイ"], kun: ["しず", "しず.か", "しず.まる", "しず.める"] },
+      "席": { on: ["セキ"], kun: [] },
+      "積": { on: ["セキ"], kun: ["つ.む", "つ.もる"] },
+      "折": { on: ["セツ"], kun: ["お.る", "おり", "お.れる"] },
+      "節": { on: ["セツ"], kun: ["ふし"] },
+      "説": { on: ["セツ"], kun: ["と.く"] },
+      "浅": { on: [], kun: ["あさ.い"] },
+      "戦": { on: ["セン"], kun: ["たたか.う"] },
+      "選": { on: ["セン"], kun: ["えら.ぶ"] },
+      "然": { on: ["ゼン", "ネン"], kun: [] },
+      "争": { on: ["ソウ"], kun: ["あらそ.う"] },
+      "倉": { on: ["ソウ"], kun: ["くら"] },
+      "巣": { on: [], kun: ["す"] },
+      "束": { on: ["ソク"], kun: ["たば"] },
+      "側": { on: ["ソク"], kun: ["がわ"] },
+      "続": { on: ["ゾク"], kun: ["つづ.く", "つづ.ける"] },
+      "卒": { on: ["ソツ"], kun: [] },
+      "孫": { on: ["ソン"], kun: ["まご"] },
+      "帯": { on: ["タイ"], kun: ["お.びる", "おび"] },
+      "隊": { on: ["タイ"], kun: [] },
+      "達": { on: ["タツ"], kun: [] },
+      "単": { on: ["タン"], kun: [] },
+      "置": { on: ["チ"], kun: ["お.く"] },
+      "仲": { on: [], kun: ["なか"] },
+      "沖": { on: [], kun: ["おき"] },
+      "兆": { on: ["チョウ"], kun: [] },
+      "低": { on: ["テイ"], kun: ["ひく.い", "ひく.める", "ひく.まる"] },
+      "底": { on: ["テイ"], kun: ["そこ"] },
+      "的": { on: ["テキ"], kun: ["まと"] },
+      "典": { on: ["テン"], kun: [] },
+      "伝": { on: ["デン"], kun: ["つた.わる", "つた.える", "つた.う"] },
+      "徒": { on: ["ト"], kun: [] },
+      "努": { on: ["ド"], kun: ["つと.める"] },
+      "灯": { on: ["トウ"], kun: [] },
+      "働": { on: ["ドウ"], kun: ["はたら.く"] },
+      "特": { on: ["トク"], kun: [] },
+      "徳": { on: ["トク"], kun: [] },
+      "栃": { on: [], kun: ["とち"] },
+      "奈": { on: ["ナ"], kun: [] },
+      "梨": { on: [], kun: ["なし"] },
+      "熱": { on: ["ネツ"], kun: ["あつ.い"] },
+      "念": { on: ["ネン"], kun: [] },
+      "敗": { on: ["ハイ"], kun: ["やぶ.れる"] },
+      "梅": { on: ["バイ"], kun: ["うめ"] },
+      "博": { on: ["ハク"], kun: [] },
+      "阪": { on: ["ハン"], kun: [] },
+      "飯": { on: ["ハン"], kun: ["めし"] },
+      "飛": { on: ["ヒ"], kun: ["と.ぶ", "と.ばす"] },
+      "必": { on: ["ヒツ"], kun: ["かなら.ず"] },
+      "票": { on: ["ヒョウ"], kun: [] },
+      "標": { on: ["ヒョウ"], kun: [] },
+      "不": { on: ["フ", "ブ"], kun: [] },
+      "夫": { on: ["フ"], kun: ["おっと"] },
+      "付": { on: ["フ"], kun: ["つ.ける", "つ.く"] },
+      "府": { on: ["フ"], kun: [] },
+      "阜": { on: ["フ"], kun: [] },
+      "富": { on: ["フ"], kun: ["と.む", "とみ"] },
+      "副": { on: ["フク"], kun: [] },
+      "兵": { on: ["ヘイ", "ヒョウ"], kun: [] },
+      "別": { on: ["ベツ"], kun: ["わか.れる"] },
+      "辺": { on: ["ヘン"], kun: ["あた.り", "べ"] },
+      "変": { on: ["ヘン"], kun: ["か.わる", "か.える"] },
+      "便": { on: ["ベン", "ビン"], kun: ["たよ.り"] },
+      "包": { on: ["ホウ"], kun: ["つつ.む"] },
+      "法": { on: ["ホウ"], kun: [] },
+      "望": { on: ["ボウ"], kun: ["のぞ.む"] },
+      "牧": { on: ["ボク"], kun: [] },
+      "末": { on: ["マツ"], kun: ["すえ"] },
+      "満": { on: ["マン"], kun: ["み.ちる", "み.たす"] },
+      "未": { on: ["ミ"], kun: [] },
+      "民": { on: ["ミン"], kun: [] },
+      "無": { on: ["ム", "ブ"], kun: ["な.い"] },
+      "約": { on: ["ヤク"], kun: [] },
+      "勇": { on: ["ユウ"], kun: ["いさ.む"] },
+      "要": { on: ["ヨウ"], kun: ["かなめ"] },
+      "養": { on: ["ヨウ"], kun: ["やしな.う"] },
+      "浴": { on: ["ヨク"], kun: ["あ.びる", "あ.びせる"] },
+      "利": { on: ["リ"], kun: [] },
+      "陸": { on: ["リク"], kun: [] },
+      "良": { on: ["リョウ"], kun: ["よ.い"] },
+      "料": { on: ["リョウ"], kun: [] },
+      "量": { on: ["リョウ"], kun: ["はか.る"] },
+      "輪": { on: ["リン"], kun: ["わ"] },
+      "類": { on: ["ルイ"], kun: ["たぐ.い"] },
+      "令": { on: ["レイ"], kun: [] },
+      "冷": { on: ["レイ"], kun: ["つめ.たい", "ひ.える", "ひ.や", "ひ.やす", "ひ.やかす", "さ.める", "さ.ます"] },
+      "例": { on: ["レイ"], kun: ["たと.える"] },
+      "連": { on: ["レン"], kun: ["つら.なる", "つら.ねる", "つ.れる"] },
+      "老": { on: ["ロウ"], kun: ["お.いる"] },
+      "労": { on: ["ロウ"], kun: [] },
+      "録": { on: ["ロク"], kun: [] },
+      "圧": { on: ["アツ"], kun: [] },
+      "囲": { on: ["イ"], kun: ["かこ.む", "かこ.う"] },
+      "移": { on: ["イ"], kun: ["うつ.る", "うつ.す"] },
+      "因": { on: ["イン"], kun: [] },
+      "永": { on: ["エイ"], kun: ["なが.い"] },
+      "営": { on: ["エイ"], kun: ["いとな.む"] },
+      "衛": { on: ["エイ"], kun: [] },
+      "易": { on: ["エキ", "イ"], kun: ["やさ.しい"] },
+      "益": { on: ["エキ"], kun: [] },
+      "液": { on: ["エキ"], kun: [] },
+      "演": { on: ["エン"], kun: [] },
+      "応": { on: ["オウ"], kun: ["こた.える"] },
+      "往": { on: ["オウ"], kun: [] },
+      "桜": { on: [], kun: ["さくら"] },
+      "可": { on: ["カ"], kun: [] },
+      "仮": { on: ["カ"], kun: ["かり"] },
+      "価": { on: ["カ"], kun: [] },
+      "河": { on: ["カ"], kun: ["かわ"] },
+      "過": { on: ["カ"], kun: ["す.ぎる", "す.ごす"] },
+      "快": { on: ["カイ"], kun: ["こころよ.い"] },
+      "解": { on: ["カイ"], kun: ["と.く", "と.かす", "と.ける"] },
+      "格": { on: ["カク"], kun: [] },
+      "確": { on: ["カク"], kun: ["たし.か", "たし.かめる"] },
+      "額": { on: ["ガク"], kun: ["ひたい"] },
+      "刊": { on: ["カン"], kun: [] },
+      "幹": { on: ["カン"], kun: ["みき"] },
+      "慣": { on: ["カン"], kun: ["な.れる", "な.らす"] },
+      "眼": { on: ["ガン"], kun: [] },
+      "紀": { on: ["キ"], kun: [] },
+      "基": { on: ["キ"], kun: [] },
+      "寄": { on: ["キ"], kun: ["よ.る", "よ.せる"] },
+      "規": { on: ["キ"], kun: [] },
+      "喜": { on: ["キ"], kun: ["よろこ.ぶ"] },
+      "技": { on: ["ギ"], kun: [] },
+      "義": { on: ["ギ"], kun: [] },
+      "逆": { on: ["ギャク"], kun: ["さか", "さか.らう"] },
+      "久": { on: ["キュウ"], kun: ["ひさ.しい"] },
+      "旧": { on: ["キュウ"], kun: [] },
+      "救": { on: ["キュウ"], kun: ["すく.う"] },
+      "居": { on: ["キョ"], kun: ["い.る"] },
+      "許": { on: ["キョ"], kun: ["ゆる.す"] },
+      "境": { on: ["キョウ"], kun: ["さかい"] },
+      "均": { on: ["キン"], kun: [] },
+      "禁": { on: ["キン"], kun: [] },
+      "句": { on: ["ク"], kun: [] },
+      "型": { on: ["ケイ"], kun: ["かた"] },
+      "経": { on: ["ケイ"], kun: ["へ.る"] },
+      "潔": { on: ["ケツ"], kun: [] },
+      "件": { on: ["ケン"], kun: [] },
+      "険": { on: ["ケン"], kun: ["けわ.しい"] },
+      "検": { on: ["ケン"], kun: [] },
+      "限": { on: ["ゲン"], kun: ["かぎ.る"] },
+      "現": { on: ["ゲン"], kun: ["あらわ.れる", "あらわ.す"] },
+      "減": { on: ["ゲン"], kun: ["へ.る", "へ.らす"] },
+      "故": { on: ["コ"], kun: [] },
+      "個": { on: ["コ"], kun: [] },
+      "護": { on: ["ゴ"], kun: [] },
+      "効": { on: ["コウ"], kun: ["き.く"] },
+      "厚": { on: [], kun: ["あつ.い"] },
+      "耕": { on: ["コウ"], kun: ["たがや.す"] },
+      "航": { on: ["コウ"], kun: [] },
+      "鉱": { on: ["コウ"], kun: [] },
+      "構": { on: ["コウ"], kun: ["かま.える", "かま.う"] },
+      "興": { on: ["コウ", "キョウ"], kun: [] },
+      "講": { on: ["コウ"], kun: [] },
+      "告": { on: ["コク"], kun: ["つ.げる"] },
+      "混": { on: ["コン"], kun: ["ま.じる", "ま.ざる", "ま.ぜる", "こ.む"] },
+      "査": { on: ["サ"], kun: [] },
+      "再": { on: ["サイ"], kun: ["ふたた.び"] },
+      "災": { on: ["サイ"], kun: [] },
+      "妻": { on: ["サイ"], kun: ["つま"] },
+      "採": { on: ["サイ"], kun: ["と.る"] },
+      "際": { on: ["サイ"], kun: [] },
+      "在": { on: ["ザイ"], kun: ["あ.る"] },
+      "財": { on: ["ザイ"], kun: [] },
+      "罪": { on: ["ザイ"], kun: ["つみ"] },
+      "殺": { on: ["サツ"], kun: ["ころ.す"] },
+      "雑": { on: ["ザツ", "ゾウ"], kun: [] },
+      "酸": { on: ["サン"], kun: [] },
+      "賛": { on: ["サン"], kun: [] },
+      "士": { on: ["シ"], kun: [] },
+      "支": { on: ["シ"], kun: ["ささ.える"] },
+      "史": { on: ["シ"], kun: [] },
+      "志": { on: ["シ"], kun: ["こころざ.す", "こころざし"] },
+      "枝": { on: [], kun: ["えだ"] },
+      "師": { on: ["シ"], kun: [] },
+      "資": { on: ["シ"], kun: [] },
+      "飼": { on: ["シ"], kun: ["か.う"] },
+      "示": { on: ["ジ"], kun: ["しめ.す"] },
+      "似": { on: [], kun: ["に.る"] },
+      "識": { on: ["シキ"], kun: [] },
+      "質": { on: ["シツ"], kun: [] },
+      "舎": { on: ["シャ"], kun: [] },
+      "謝": { on: ["シャ"], kun: [] },
+      "授": { on: ["ジュ"], kun: [] },
+      "修": { on: ["シュウ"], kun: ["おさ.める", "おさ.まる"] },
+      "述": { on: ["ジュツ"], kun: ["の.べる"] },
+      "術": { on: ["ジュツ"], kun: [] },
+      "準": { on: ["ジュン"], kun: [] },
+      "序": { on: ["ジョ"], kun: [] },
+      "招": { on: ["ショウ"], kun: ["まね.く"] },
+      "証": { on: ["ショウ"], kun: [] },
+      "象": { on: ["ショウ", "ゾウ"], kun: [] },
+      "賞": { on: ["ショウ"], kun: [] },
+      "条": { on: ["ジョウ"], kun: [] },
+      "状": { on: ["ジョウ"], kun: [] },
+      "常": { on: ["ジョウ"], kun: ["つね"] },
+      "情": { on: ["ジョウ"], kun: ["なさ.け"] },
+      "織": { on: ["シキ"], kun: ["お.る"] },
+      "職": { on: ["ショク"], kun: [] },
+      "制": { on: ["セイ"], kun: [] },
+      "性": { on: ["セイ"], kun: [] },
+      "政": { on: ["セイ"], kun: [] },
+      "勢": { on: ["セイ"], kun: ["いきお.い"] },
+      "精": { on: ["セイ"], kun: [] },
+      "製": { on: ["セイ"], kun: [] },
+      "税": { on: ["ゼイ"], kun: [] },
+      "責": { on: ["セキ"], kun: ["せ.める"] },
+      "績": { on: ["セキ"], kun: [] },
+      "接": { on: ["セツ"], kun: [] },
+      "設": { on: ["セツ"], kun: ["もう.ける"] },
+      "絶": { on: ["ゼツ"], kun: ["た.える", "た.やす", "た.つ"] },
+      "祖": { on: ["ソ"], kun: [] },
+      "素": { on: ["ソ"], kun: [] },
+      "総": { on: ["ソウ"], kun: [] },
+      "造": { on: ["ゾウ"], kun: ["つく.る"] },
+      "像": { on: ["ゾウ"], kun: [] },
+      "増": { on: ["ゾウ"], kun: ["ま.す", "ふ.える", "ふ.やす"] },
+      "則": { on: ["ソク"], kun: [] },
+      "測": { on: ["ソク"], kun: ["はか.る"] },
+      "属": { on: ["ゾク"], kun: [] },
+      "率": { on: ["リツ"], kun: ["ひき.いる"] },
+      "損": { on: ["ソン"], kun: [] },
+      "貸": { on: [], kun: ["か.す"] },
+      "態": { on: ["タイ"], kun: [] },
+      "団": { on: ["ダン"], kun: [] },
+      "断": { on: ["ダン"], kun: ["ことわ.る"] },
+      "築": { on: ["チク"], kun: ["きず.く"] },
+      "貯": { on: ["チョ"], kun: [] },
+      "張": { on: ["チョウ"], kun: ["は.る"] },
+      "停": { on: ["テイ"], kun: [] },
+      "提": { on: ["テイ"], kun: [] },
+      "程": { on: ["テイ"], kun: [] },
+      "適": { on: ["テキ"], kun: [] },
+      "統": { on: ["トウ"], kun: [] },
+      "堂": { on: ["ドウ"], kun: [] },
+      "銅": { on: ["ドウ"], kun: [] },
+      "導": { on: ["ドウ"], kun: ["みちび.く"] },
+      "得": { on: ["トク"], kun: ["え.る"] },
+      "毒": { on: ["ドク"], kun: [] },
+      "独": { on: ["ドク"], kun: ["ひと.り"] },
+      "任": { on: ["ニン"], kun: ["まか.せる", "まか.す"] },
+      "燃": { on: ["ネン"], kun: ["も.える", "も.やす", "も.す"] },
+      "能": { on: ["ノウ"], kun: [] },
+      "破": { on: ["ハ"], kun: ["やぶ.る", "やぶ.れる"] },
+      "犯": { on: ["ハン"], kun: [] },
+      "判": { on: ["ハン", "バン"], kun: [] },
+      "版": { on: ["ハン"], kun: [] },
+      "比": { on: ["ヒ"], kun: ["くら.べる"] },
+      "肥": { on: ["ヒ"], kun: ["こ.える", "こえ", "こ.やす", "こ.やし"] },
+      "非": { on: ["ヒ"], kun: [] },
+      "費": { on: ["ヒ"], kun: [] },
+      "備": { on: ["ビ"], kun: ["そな.える", "そな.わる"] },
+      "評": { on: ["ヒョウ"], kun: [] },
+      "貧": { on: ["ビン"], kun: ["まず.しい"] },
+      "布": { on: ["フ"], kun: ["ぬの"] },
+      "婦": { on: ["フ"], kun: [] },
+      "武": { on: ["ブ", "ム"], kun: [] },
+      "復": { on: ["フク"], kun: [] },
+      "複": { on: ["フク"], kun: [] },
+      "仏": { on: ["ブツ"], kun: ["ほとけ"] },
+      "粉": { on: ["フン"], kun: ["こ", "こな"] },
+      "編": { on: ["ヘン"], kun: ["あ.む"] },
+      "弁": { on: ["ベン"], kun: [] },
+      "保": { on: ["ホ"], kun: ["たも.つ"] },
+      "墓": { on: ["ボ"], kun: ["はか"] },
+      "報": { on: ["ホウ"], kun: [] },
+      "豊": { on: ["ホウ"], kun: ["ゆた.か"] },
+      "防": { on: ["ボウ"], kun: ["ふせ.ぐ"] },
+      "貿": { on: ["ボウ"], kun: [] },
+      "暴": { on: ["ボウ"], kun: ["あば.れる"] },
+      "脈": { on: ["ミャク"], kun: [] },
+      "務": { on: ["ム"], kun: ["つと.める", "つと.まる"] },
+      "夢": { on: ["ム"], kun: ["ゆめ"] },
+      "迷": { on: [], kun: ["まよ.う"] },
+      "綿": { on: ["メン"], kun: ["わた"] },
+      "輸": { on: ["ユ"], kun: [] },
+      "余": { on: ["ヨ"], kun: ["あま.る", "あま.す"] },
+      "容": { on: ["ヨウ"], kun: [] },
+      "略": { on: ["リャク"], kun: [] },
+      "留": { on: ["リュウ"], kun: ["と.める", "と.まる"] },
+      "領": { on: ["リョウ"], kun: [] },
+      "歴": { on: ["レキ"], kun: [] },
+      "胃": { on: ["イ"], kun: [] },
+      "異": { on: ["イ"], kun: ["こと"] },
+      "遺": { on: ["イ"], kun: [] },
+      "域": { on: ["イキ"], kun: [] },
+      "宇": { on: ["ウ"], kun: [] },
+      "映": { on: ["エイ"], kun: ["うつ.る", "うつ.す"] },
+      "延": { on: ["エン"], kun: ["の.びる", "の.べる", "の.ばす"] },
+      "沿": { on: ["エン"], kun: ["そ.う"] },
+      "恩": { on: ["オン"], kun: [] },
+      "我": { on: [], kun: ["われ"] },
+      "灰": { on: [], kun: ["はい"] },
+      "拡": { on: ["カク"], kun: [] },
+      "革": { on: ["カク"], kun: [] },
+      "閣": { on: ["カク"], kun: [] },
+      "割": { on: [], kun: ["わ.る", "わり", "わ.れる"] },
+      "株": { on: [], kun: ["かぶ"] },
+      "干": { on: ["カン"], kun: ["ほ.す"] },
+      "巻": { on: ["カン"], kun: ["ま.く", "まき"] },
+      "看": { on: ["カン"], kun: [] },
+      "簡": { on: ["カン"], kun: [] },
+      "危": { on: ["キ"], kun: ["あぶ.ない"] },
+      "机": { on: [], kun: ["つくえ"] },
+      "揮": { on: ["キ"], kun: [] },
+      "貴": { on: ["キ"], kun: [] },
+      "疑": { on: ["ギ"], kun: ["うたが.う"] },
+      "吸": { on: ["キュウ"], kun: ["す.う"] },
+      "供": { on: ["キョウ"], kun: ["そな.える", "とも"] },
+      "胸": { on: ["キョウ"], kun: ["むね"] },
+      "郷": { on: ["キョウ"], kun: [] },
+      "勤": { on: ["キン"], kun: ["つと.める", "つと.まる"] },
+      "筋": { on: ["キン"], kun: ["すじ"] },
+      "系": { on: ["ケイ"], kun: [] },
+      "敬": { on: ["ケイ"], kun: ["うやま.う"] },
+      "警": { on: ["ケイ"], kun: [] },
+      "劇": { on: ["ゲキ"], kun: [] },
+      "激": { on: ["ゲキ"], kun: ["はげ.しい"] },
+      "穴": { on: [], kun: ["あな"] },
+      "券": { on: ["ケン"], kun: [] },
+      "絹": { on: [], kun: ["きぬ"] },
+      "権": { on: ["ケン"], kun: [] },
+      "憲": { on: ["ケン"], kun: [] },
+      "源": { on: ["ゲン"], kun: ["みなもと"] },
+      "厳": { on: ["ゲン"], kun: ["きび.しい"] },
+      "己": { on: ["コ"], kun: [] },
+      "呼": { on: ["コ"], kun: ["よ.ぶ"] },
+      "誤": { on: ["ゴ"], kun: ["あやま.る"] },
+      "后": { on: ["コウ"], kun: [] },
+      "孝": { on: ["コウ"], kun: [] },
+      "皇": { on: ["コウ", "オウ"], kun: [] },
+      "紅": { on: ["コウ"], kun: ["べに"] },
+      "降": { on: ["コウ"], kun: ["お.りる", "お.ろす", "ふ.る"] },
+      "鋼": { on: ["コウ"], kun: [] },
+      "刻": { on: ["コク"], kun: ["きざ.む"] },
+      "穀": { on: ["コク"], kun: [] },
+      "骨": { on: ["コツ"], kun: ["ほね"] },
+      "困": { on: ["コン"], kun: ["こま.る"] },
+      "砂": { on: ["サ"], kun: ["すな"] },
+      "座": { on: ["ザ"], kun: [] },
+      "済": { on: ["サイ"], kun: ["す.む", "す.ます"] },
+      "裁": { on: ["サイ"], kun: ["さば.く"] },
+      "策": { on: ["サク"], kun: [] },
+      "冊": { on: ["サツ"], kun: [] },
+      "蚕": { on: ["サン"], kun: ["かいこ"] },
+      "至": { on: ["シ"], kun: ["いた.る"] },
+      "私": { on: ["シ"], kun: ["わたくし", "わたし"] },
+      "姿": { on: ["シ"], kun: ["すがた"] },
+      "視": { on: ["シ"], kun: [] },
+      "詞": { on: ["シ"], kun: [] },
+      "誌": { on: ["シ"], kun: [] },
+      "磁": { on: ["ジ"], kun: [] },
+      "射": { on: ["シャ"], kun: ["い.る"] },
+      "捨": { on: ["シャ"], kun: ["す.てる"] },
+      "尺": { on: ["シャク"], kun: [] },
+      "若": { on: [], kun: ["わか.い"] },
+      "樹": { on: ["ジュ"], kun: [] },
+      "収": { on: ["シュウ"], kun: ["おさ.める", "おさ.まる"] },
+      "宗": { on: ["シュウ"], kun: [] },
+      "就": { on: ["シュウ"], kun: [] },
+      "衆": { on: ["シュウ"], kun: [] },
+      "従": { on: ["ジュウ"], kun: ["したが.う", "したが.える"] },
+      "縦": { on: ["ジュウ"], kun: ["たて"] },
+      "縮": { on: ["シュク"], kun: ["ちぢ.む", "ちぢ.まる", "ちぢ.める", "ちぢ.れる", "ちぢ.らす"] },
+      "熟": { on: ["ジュク"], kun: [] },
+      "純": { on: ["ジュン"], kun: [] },
+      "処": { on: ["ショ"], kun: [] },
+      "署": { on: ["ショ"], kun: [] },
+      "諸": { on: ["ショ"], kun: [] },
+      "除": { on: ["ジョ"], kun: ["のぞ.く"] },
+      "承": { on: ["ショウ"], kun: [] },
+      "将": { on: ["ショウ"], kun: [] },
+      "傷": { on: ["ショウ"], kun: ["きず"] },
+      "障": { on: ["ショウ"], kun: [] },
+      "蒸": { on: ["ジョウ"], kun: [] },
+      "針": { on: ["シン"], kun: ["はり"] },
+      "仁": { on: ["ジン"], kun: [] },
+      "垂": { on: ["スイ"], kun: ["た.れる", "た.らす"] },
+      "推": { on: ["スイ"], kun: [] },
+      "寸": { on: ["スン"], kun: [] },
+      "盛": { on: [], kun: ["も.る"] },
+      "聖": { on: ["セイ"], kun: [] },
+      "誠": { on: ["セイ"], kun: [] },
+      "舌": { on: [], kun: ["した"] },
+      "宣": { on: ["セン"], kun: [] },
+      "専": { on: ["セン"], kun: [] },
+      "泉": { on: ["セン"], kun: ["いずみ"] },
+      "洗": { on: ["セン"], kun: ["あら.う"] },
+      "染": { on: [], kun: ["そ.める", "そ.まる"] },
+      "銭": { on: ["セン"], kun: [] },
+      "善": { on: ["ゼン"], kun: ["よ.い"] },
+      "奏": { on: ["ソウ"], kun: [] },
+      "窓": { on: ["ソウ"], kun: ["まど"] },
+      "創": { on: ["ソウ"], kun: ["つく.る"] },
+      "装": { on: ["ソウ"], kun: [] },
+      "層": { on: ["ソウ"], kun: [] },
+      "操": { on: ["ソウ"], kun: [] },
+      "蔵": { on: ["ゾウ"], kun: [] },
+      "臓": { on: ["ゾウ"], kun: [] },
+      "存": { on: ["ソン", "ゾン"], kun: [] },
+      "尊": { on: ["ソン"], kun: ["たっと.い", "とうと.い", "たっと.ぶ", "とうと.ぶ"] },
+      "退": { on: ["タイ"], kun: ["しりぞ.く", "しりぞ.ける"] },
+      "宅": { on: ["タク"], kun: [] },
+      "担": { on: ["タン"], kun: [] },
+      "探": { on: ["タン"], kun: ["さが.す"] },
+      "誕": { on: ["タン"], kun: [] },
+      "段": { on: ["ダン"], kun: [] },
+      "暖": { on: ["ダン"], kun: ["あたた.か", "あたた.かい", "あたた.まる", "あたた.める"] },
+      "値": { on: ["チ"], kun: ["ね"] },
+      "宙": { on: ["チュウ"], kun: [] },
+      "忠": { on: ["チュウ"], kun: [] },
+      "著": { on: ["チョ"], kun: [] },
+      "庁": { on: ["チョウ"], kun: [] },
+      "頂": { on: ["チョウ"], kun: ["いただ.く", "いただき"] },
+      "腸": { on: ["チョウ"], kun: [] },
+      "潮": { on: ["チョウ"], kun: ["しお"] },
+      "賃": { on: ["チン"], kun: [] },
+      "痛": { on: ["ツウ"], kun: ["いた.い", "いた.む", "いた.める"] },
+      "敵": { on: ["テキ"], kun: [] },
+      "展": { on: ["テン"], kun: [] },
+      "討": { on: ["トウ"], kun: [] },
+      "党": { on: ["トウ"], kun: [] },
+      "糖": { on: ["トウ"], kun: [] },
+      "届": { on: [], kun: ["とど.ける", "とど.く"] },
+      "難": { on: ["ナン"], kun: ["むずか.しい"] },
+      "乳": { on: ["ニュウ"], kun: ["ちち"] },
+      "認": { on: [], kun: ["みと.める"] },
+      "納": { on: ["ノウ"], kun: ["おさ.める", "おさ.まる"] },
+      "脳": { on: ["ノウ"], kun: [] },
+      "派": { on: ["ハ"], kun: [] },
+      "拝": { on: ["ハイ"], kun: ["おが.む"] },
+      "背": { on: ["ハイ"], kun: ["せ", "せい"] },
+      "肺": { on: ["ハイ"], kun: [] },
+      "俳": { on: ["ハイ"], kun: [] },
+      "班": { on: ["ハン"], kun: [] },
+      "晩": { on: ["バン"], kun: [] },
+      "否": { on: ["ヒ"], kun: [] },
+      "批": { on: ["ヒ"], kun: [] },
+      "秘": { on: ["ヒ"], kun: [] },
+      "俵": { on: ["ヒョウ"], kun: ["たわら"] },
+      "腹": { on: ["フク"], kun: ["はら"] },
+      "奮": { on: ["フン"], kun: ["ふる.う"] },
+      "並": { on: [], kun: ["なみ", "なら.べる", "なら.ぶ", "なら.びに"] },
+      "陛": { on: ["ヘイ"], kun: [] },
+      "閉": { on: ["ヘイ"], kun: ["と.じる", "し.める", "し.まる"] },
+      "片": { on: [], kun: ["かた"] },
+      "補": { on: ["ホ"], kun: ["おぎな.う"] },
+      "暮": { on: [], kun: ["く.れる", "く.らす"] },
+      "宝": { on: ["ホウ"], kun: ["たから"] },
+      "訪": { on: ["ホウ"], kun: ["たず.ねる"] },
+      "亡": { on: ["ボウ"], kun: [] },
+      "忘": { on: [], kun: ["わす.れる"] },
+      "棒": { on: ["ボウ"], kun: [] },
+      "枚": { on: ["マイ"], kun: [] },
+      "幕": { on: ["マク", "バク"], kun: [] },
+      "密": { on: ["ミツ"], kun: [] },
+      "盟": { on: ["メイ"], kun: [] },
+      "模": { on: ["モ", "ボ"], kun: [] },
+      "訳": { on: ["ヤク"], kun: ["わけ"] },
+      "郵": { on: ["ユウ"], kun: [] },
+      "優": { on: ["ユウ"], kun: [] },
+      "預": { on: ["ヨ"], kun: ["あず.ける", "あず.かる"] },
+      "幼": { on: ["ヨウ"], kun: ["おさな.い"] },
+      "欲": { on: ["ヨク"], kun: [] },
+      "翌": { on: ["ヨク"], kun: [] },
+      "乱": { on: ["ラン"], kun: ["みだ.れる", "みだ.す"] },
+      "卵": { on: [], kun: ["たまご"] },
+      "覧": { on: ["ラン"], kun: [] },
+      "裏": { on: [], kun: ["うら"] },
+      "律": { on: ["リツ"], kun: [] },
+      "臨": { on: ["リン"], kun: [] },
+      "朗": { on: ["ロウ"], kun: [] },
+      "論": { on: ["ロン"], kun: [] },
+    }
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = data; else root.TU_KANJI = data;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* 家族ゲーム共通: 待ち時間のクイズ（漢字・計算・単位。4択、端末内だけで完結）
+ * 短歌（../../ゲーム/src/core.js, commit 1d1e948）から取り出したもの。漢字は kanji_data.js（window.TU_KANJI）が要る。
+ * ブラウザでは window.WAITQUIZ、Node では module.exports。 */
 (function (root) {
   'use strict';
   const isNode = typeof module !== 'undefined' && module.exports;
-  const ID = 'yeah'; // Firebase 上の置き場所 {家族キー}/yeah （台帳 games.json の id と同じ）
+
+  function normalize(s) {
+    let out = '';
+    s = String(s == null ? '' : s).replace(/[｡-ﾟ]+/g, (m) => m.normalize('NFKC')); // 半角カナ→全角
+    for (const ch of s) {
+      const c = ch.codePointAt(0);
+      if (ch === ' ' || ch === '　' || ch === '\t' || ch === '\n' || ch === '\r') continue;
+      if (c >= 0x30a1 && c <= 0x30f4) out += String.fromCodePoint(c - 0x60); // カタカナ→ひらがな（ヵヶは除く）
+      else if (ch === '－' || ch === '-' || ch === '〜' || ch === '～' || ch === 'ｰ') out += 'ー';
+      else out += ch;
+    }
+    return out;
+  }
+
+  const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
+
+  // ---- 漢字クイズ（端末内だけで完結） ----
+  const kunShow = (r) => r.replace(/^-|-$/g, '').replace(/\.(.+)$/, '（$1）');
+  const readKey = (r) => normalize(r.replace(/[.\-]/g, ''));
+  function readingsOf(data, k) {
+    const x = data.readings[k] || {};
+    const on = (x.on || []).filter((r) => !/^-|-$/.test(r));
+    const kun = (x.kun || []).filter((r) => !/^-|-$/.test(r));
+    return { on, kun, keys: new Set(on.concat(kun).map(readKey)) };
+  }
+  function quizPool(data) {
+    return [4, 5, 6].map((g) => Array.from((data.grade && data.grade[g]) || '')).reduce((a, b) => a.concat(b), [])
+      .filter((k) => { const r = readingsOf(data, k); return r.on.length + r.kun.length > 0; });
+  }
+  function shuffle(a, rng) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   /**
-   * Firebase ルール（{家族キー}/yeah の部分）。共通の道具（ゲーム仕様書/tools/make_rules.cjs）が全ゲーム分にまとめる。
-   * 雛形はロビー（presence・settings・current・tables）だけ。ゲームの記録を足したら、ここに書き込みの条件を足す。
+   * 4択の問題を1つ作る。{ type:'yomi2kanji'|'kanji2yomi', kanji, prompt, choices[4], answer, grade }
+   * 読み→漢字: 正解以外は、その読みを持たない字。漢字→読み: 正解以外は、その字の読みではない読み（音なら音、訓なら訓）。
    */
+  function makeQuiz(data, rng, pool) {
+    rng = rng || Math.random;
+    pool = pool || quizPool(data);
+    const gradeOf = (k) => [4, 5, 6].find((g) => data.grade[g].indexOf(k) >= 0);
+    for (let tries = 0; tries < 50; tries++) {
+      const k = pick(pool, rng);
+      const R = readingsOf(data, k);
+      const useKun = R.kun.length && (!R.on.length || rng() < 0.5);
+      const reading = pick(useKun ? R.kun : R.on, rng);
+      const show = useKun ? kunShow(reading) : reading;
+      if (rng() < 0.5) {
+        const key = readKey(reading);
+        const others = shuffle(pool.filter((x) => x !== k && !readingsOf(data, x).keys.has(key)), rng).slice(0, 3);
+        if (others.length < 3) continue;
+        const choices = shuffle([k].concat(others), rng);
+        return { type: 'yomi2kanji', kanji: k, reading: show, prompt: '「' + show + '」と読む漢字は？', choices, answer: choices.indexOf(k), grade: gradeOf(k) };
+      }
+      const cand = [];
+      const seen = new Set(R.keys);
+      for (const x of shuffle(pool, rng)) {
+        if (x === k) continue;
+        const rx = readingsOf(data, x);
+        const list = useKun ? rx.kun : rx.on;
+        if (!list.length) continue;
+        const r = pick(list, rng);
+        const key = readKey(r);
+        if (seen.has(key)) continue;
+        seen.add(key); cand.push(useKun ? kunShow(r) : r);
+        if (cand.length === 3) break;
+      }
+      if (cand.length < 3) continue;
+      const choices = shuffle([show].concat(cand), rng);
+      return { type: 'kanji2yomi', kanji: k, reading: show, prompt: '「' + k + '」の読みは？', choices, answer: choices.indexOf(show), grade: gradeOf(k) };
+    }
+    throw new Error('クイズを作れませんでした');
+  }
+
+  // ---- 算数クイズ（四則演算・単位変換。4択、誤答は間違えやすい答え） ----
+  const ri = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
+  const round9 = (x) => Math.round(x * 1e9) / 1e9;
+  /** 数の表示（1000以上はカンマ区切り、小数は最大6桁） */
+  function fmtNum(x) { return round9(x).toLocaleString('ja-JP', { maximumFractionDigits: 6, useGrouping: Math.abs(x) >= 1000 }); }
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+
+  /** 正解と誤答候補から4択を作る。候補は正解と値が違い、互いに重ならないものだけ使う */
+  function fourChoices(rng, correct, wrongs, fmt, valueOf) {
+    const val = valueOf || ((x) => round9(x));
+    const cv = val(correct);
+    const seen = new Set([String(cv)]);
+    const pickd = [];
+    for (const w of wrongs) {
+      if (w == null || (typeof w === 'number' && (!isFinite(w) || w < 0))) continue;
+      const v = String(val(w));
+      if (seen.has(v)) continue;
+      seen.add(v); pickd.push(w);
+      if (pickd.length === 3) break;
+    }
+    if (pickd.length < 3) return null;
+    const all = shuffle([correct].concat(pickd), rng);
+    return { choices: all.map(fmt), answer: all.indexOf(correct) };
+  }
+
+  const MATH_KINDS = [
+    function mul(rng) { // 2けた×2けた
+      const a = ri(rng, 12, 98), b = ri(rng, 13, 89);
+      if (b % 10 === 0) return null;
+      const c = a * b;
+      const noShift = a * (b % 10) + a * Math.floor(b / 10); // 十の位の段をずらし忘れ
+      return { prompt: a + ' × ' + b + ' = ?', c, w: [noShift, c + 10, c - 10, c + 100, a * (b + 1)] };
+    },
+    function div(rng) { // 商の途中に0がある割り算
+      const d = ri(rng, 3, 9), q = ri(rng, 1, 9) * 100 + ri(rng, 1, 9);
+      const n = d * q;
+      return { prompt: n + ' ÷ ' + d + ' = ?', c: q, w: [Math.floor(q / 100) * 10 + (q % 10), q + 1, q - 1, q * 10] };
+    },
+    function order(rng) { // 計算の順序
+      const a = ri(rng, 2, 15), b = ri(rng, 2, 9), c2 = ri(rng, 2, 9);
+      if (rng() < 0.5) return { prompt: a + ' + ' + b + ' × ' + c2 + ' = ?', c: a + b * c2, w: [(a + b) * c2, a * b + c2, a + b + c2] };
+      const x = b * c2 + a; // 引き算版: x − b × c2
+      return { prompt: x + ' − ' + b + ' × ' + c2 + ' = ?', c: x - b * c2, w: [(x - b) * c2, x - b - c2, a + b] };
+    },
+    function sub(rng) { // 繰り下がりのある引き算
+      const a = ri(rng, 301, 999), b = ri(rng, 102, a - 1);
+      const da = String(a).padStart(3, '0'), db = String(b).padStart(3, '0');
+      let borrow = false;
+      for (let k = 0; k < 3; k++) if (+da[k] < +db[k]) borrow = true;
+      if (!borrow) return null;
+      const noBorrow = Number(Array.from(da).map((ch, k) => Math.abs(+ch - +db[k])).join('')); // 各位で大きい方から小さい方を引いた
+      const c = a - b;
+      return { prompt: a + ' − ' + b + ' = ?', c, w: [noBorrow, c + 10, c - 10, c + 100] };
+    },
+    function decMul(rng) { // 小数×小数
+      const p = ri(rng, 2, 9), q = ri(rng, 2, 9);
+      const c = p * q / 100;
+      return { prompt: (p / 10) + ' × ' + (q / 10) + ' = ?', c, w: [p * q / 10, p * q / 1000, p * q] };
+    },
+    function decAdd(rng) { // 位のちがう小数の足し算
+      const A = ri(rng, 11, 49), B = ri(rng, 11, 99);
+      if (A % 10 === 0 || B % 10 === 0) return null;
+      const c = A / 10 + B / 100;
+      return { prompt: (A / 10) + ' + ' + (B / 100) + ' = ?', c, w: [(A + B) / 100, (A + B) / 10, c + 0.1, c - 0.1] };
+    },
+    function fracAdd(rng) { // 分母が同じ分数の足し算
+      const d = ri(rng, 5, 13), n1 = ri(rng, 1, d - 2), n2 = ri(rng, 1, d - 1 - n1);
+      const n = n1 + n2;
+      if (gcd(n, d) !== 1) return null; // 約分のいらない問題だけ
+      const F = (a, b) => ({ a, b });
+      return { prompt: n1 + '/' + d + ' + ' + n2 + '/' + d + ' = ?', c: F(n, d), w: [F(n, 2 * d), F(n + 1, d), F(n - 1, d), F(n1 * n2, d)], frac: true };
+    },
+  ];
+
+  function makeMathQuiz(rng) {
+    rng = rng || Math.random;
+    for (let tries = 0; tries < 200; tries++) {
+      const g = pick(MATH_KINDS, rng)(rng);
+      if (!g) continue;
+      const fmt = g.frac ? (f) => f.a + '/' + f.b : fmtNum;
+      const valueOf = g.frac ? (f) => (f.b > 0 && f.a > 0 ? round9(f.a / f.b) : NaN) : (x) => round9(x);
+      const wr = g.frac ? g.w.filter((f) => f.a > 0) : g.w;
+      const ch = fourChoices(rng, g.c, wr, fmt, valueOf);
+      if (!ch) continue;
+      return { type: 'math', prompt: g.prompt, choices: ch.choices, answer: ch.answer };
+    }
+    throw new Error('計算問題を作れませんでした');
+  }
+
+  // 単位（基準の単位に対する倍率）
+  const UNIT_FAMILIES = [
+    { name: '長さ', units: [['mm', 0.001], ['cm', 0.01], ['m', 1], ['km', 1000]], span: 2 },
+    { name: '重さ', units: [['g', 1], ['kg', 1000], ['t', 1000000]] },
+    { name: 'かさ', units: [['mL', 1], ['dL', 100], ['L', 1000]], span: 2 },
+    { name: '面積', units: [['cm²', 0.0001], ['m²', 1], ['a', 100], ['ha', 10000], ['km²', 1000000]], area: true },
+    { name: '時間', units: [['秒', 1], ['分', 60], ['時間', 3600]], time: true },
+  ];
+  const NICE = [0.5, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 12, 15, 25, 30, 45, 60, 90, 120, 150, 180, 240, 250, 300, 350, 500, 750, 1200, 2500, 3000, 4000];
+  const decimals = (x) => { const s2 = String(round9(x)); const k = s2.indexOf('.'); return k < 0 ? 0 : s2.length - k - 1; };
+
+  function makeUnitQuiz(rng) {
+    rng = rng || Math.random;
+    for (let tries = 0; tries < 300; tries++) {
+      const fam = pick(UNIT_FAMILIES, rng);
+      const i1 = ri(rng, 0, fam.units.length - 1);
+      let i2 = ri(rng, 0, fam.units.length - 2); if (i2 >= i1) i2++;
+      if (Math.abs(i1 - i2) > (fam.span || 1)) continue; // となりの単位どうし（長さ・かさは2段まで）
+      const [u1, f1] = fam.units[i1], [u2, f2] = fam.units[i2];
+      const ratio = f1 / f2;
+      if (ratio > 1000000 || ratio < 0.000001) continue;
+      const v = pick(NICE, rng);
+      const c = round9(v * ratio);
+      if (c < 0.001 || c > 1000000 || decimals(c) > 3) continue;
+      if (fam.time && (v > 300 || c > 18000 || !Number.isInteger(c * 2))) continue; // 時間は現実的な数（答えは整数か0.5きざみ）
+      let w;
+      if (fam.time) {
+        // 60 ではなく 100 で計算してしまう、桁のずれ
+        const wrongRatio = ratio > 1 ? Math.pow(100, Math.round(Math.log(ratio) / Math.log(60))) : 1 / Math.pow(100, Math.round(Math.log(1 / ratio) / Math.log(60)));
+        w = [v * wrongRatio, c * 10, c / 10, v * wrongRatio / 10, c + (ratio > 1 ? 10 : 0.1)];
+      } else {
+        w = [c * 10, c / 10, c * 100, c / 100, c * 1000, c / 1000];
+        if (fam.area) w.unshift(v * Math.sqrt(ratio) >= 1 ? round9(v * Math.sqrt(ratio)) : null); // 長さの倍率でかけてしまう
+      }
+      w = w.filter((x) => x != null && x > 0 && decimals(x) <= 4 && x <= 100000000);
+      const ch = fourChoices(rng, c, shuffle(w.slice(0, 2), rng).concat(shuffle(w.slice(2), rng)), (x) => fmtNum(x) + ' ' + u2);
+      if (!ch) continue;
+      return { type: 'unit', prompt: fmtNum(v) + ' ' + u1 + ' は何 ' + u2 + '？', choices: ch.choices, answer: ch.answer, family: fam.name };
+    }
+    throw new Error('単位の問題を作れませんでした');
+  }
+
+  const QUIZ_MODES = [{ id: 'kanji', name: '漢字' }, { id: 'math', name: '計算' }, { id: 'unit', name: '単位' }];
+
+  const api = { normalize, makeQuiz, quizPool, makeMathQuiz, makeUnitQuiz, fmtNum, QUIZ_MODES };
+  if (isNode) module.exports = api;
+  else root.WAITQUIZ = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>window.YEAH_ODAI = {"version":3,"note":"{N}=文字数、{X}=〇〇に入る言葉、{A}=前半の言葉。slots は {X} を引く words のキー。ijin と家族の名前は hito として扱う。{A} は fits に {X} の種類が含まれる言葉だけを使う。","shibari":{"nMin":3,"nMax":7,"templates":["{N}文字の一番弱そうなものは？","{N}文字の一番強そうなものは？","{N}文字の、もらって困るプレゼントは？","{N}文字の、冷蔵庫に入っていたら嫌なものは？","{N}文字の、言われたらうれしい言葉は？","{N}文字の、寝る前に言われたくない言葉は？","{N}文字の、校長先生のあだ名は？","{N}文字の、新しい妖怪の名前は？","{N}文字の、遠足に持っていってはいけないものは？","{N}文字の、無人島に一つだけ持っていくものは？","{N}文字の、絶対に流行らない遊びは？","{N}文字の、宇宙人の最初のひとことは？","{N}文字の、新しいおにぎりの具は？","{N}文字の、犬が本当は思っていることは？","{N}文字の、魔王の弱点は？","{N}文字の、世界一くだらない悩みは？","{N}文字の、新しい祝日の名前は？","{N}文字の、ランドセルに入っていたら怒られるものは？","{N}文字の、サンタが落としていったものは？","{N}文字の、最強の言い訳は？"]},"templates":[{"type":"穴うめ型","text":"こんな{X}は嫌だ。","slots":["hito","basho","gyoji"]},{"type":"穴うめ型","text":"こんな{X}は最高だ。","slots":["hito","basho","gyoji"]},{"type":"穴うめ型","text":"100年後の{X}、どうなってる？","slots":["basho","gyoji"]},{"type":"穴うめ型","text":"{X}のキャッチコピーを考えて。","slots":["hito","basho","gyoji"]},{"type":"穴うめ型","text":"{X}の意外な弱点は？","slots":["hito"]},{"type":"穴うめ型","text":"{X}が実は隠していることは？","slots":["hito"]},{"type":"穴うめ型","text":"{X}のカバンに入っていたものは？","slots":["hito"]},{"type":"穴うめ型","text":"{X}にあったらびっくりするものは？","slots":["basho"]},{"type":"穴うめ型","text":"{X}でやってはいけないことは？","slots":["basho","gyoji"]},{"type":"ひとこと型","text":"{X}が絶対に言わないひとことは？","slots":["hito"]},{"type":"ひとこと型","text":"{X}が寝言で言ったひとことは？","slots":["hito"]},{"type":"ひとこと型","text":"{X}の口ぐせは？","slots":["hito"]},{"type":"ひとこと型","text":"{X}が初対面で言って、場が凍ったひとことは？","slots":["hito"]},{"type":"ひとこと型","text":"{X}からの留守番電話。何て入っていた？","slots":["hito"]},{"type":"ひとこと型","text":"{X}が一番大事にしている言葉は？","slots":["hito"]},{"type":"ルール型","text":"{X}の新しいルールは？","slots":["basho","gyoji"]},{"type":"ルール型","text":"{X}の入口に貼ってあった注意書きは？","slots":["basho"]},{"type":"ルール型","text":"{X}の持ち物リストに書いてあった謎のものは？","slots":["gyoji"]},{"type":"ルール型","text":"{X}で一番えらい人の条件は？","slots":["basho","gyoji"]},{"type":"ルール型","text":"{X}が中止になった。理由は？","slots":["gyoji"]},{"type":"名前型","text":"弱そうな{X}の名前は？","slots":["namae"]},{"type":"名前型","text":"強そうな{X}の名前は？","slots":["namae"]},{"type":"名前型","text":"絶対に流行らない{X}の名前は？","slots":["namae"]},{"type":"名前型","text":"かわいすぎる{X}の名前は？","slots":["namae"]},{"type":"名前型","text":"おじいちゃんがつけた{X}の名前は？","slots":["namae"]},{"type":"言いかえ型","text":"「{X}」を今どきの言い方にすると？","slots":["iikae"]},{"type":"言いかえ型","text":"「{X}」をかっこよく言うと？","slots":["iikae"]},{"type":"言いかえ型","text":"「{X}」を殿様っぽく言うと？","slots":["iikae"]},{"type":"言いかえ型","text":"「{X}」を世界一大げさに言うと？","slots":["iikae"]},{"type":"理由型","text":"{X}がめちゃくちゃ怒られた。なぜ？","slots":["hito"]},{"type":"理由型","text":"{X}が泣いている。なぜ？","slots":["hito"]},{"type":"理由型","text":"{X}がニュースになった。なぜ？","slots":["hito"]},{"type":"理由型","text":"{X}が急に走り出した。なぜ？","slots":["hito"]},{"type":"理由型","text":"{X}が表彰された。なぜ？","slots":["hito"]},{"type":"理由型","text":"{X}が遅刻した。言い訳は？","slots":["hito"]},{"type":"どんなの型","text":"{A}{X}、どんなの？","slots":["hito","basho","gyoji"]},{"type":"どんなの型","text":"{A}{X}が最初にやることは？","slots":["hito"]},{"type":"どんなの型","text":"{A}{X}の、お知らせの一行目は？","slots":["basho","gyoji"]}],"words":{"hito":["先生","校長先生","転校生","給食当番","おじいちゃん","おばあちゃん","赤ちゃん","サンタクロース","忍者","侍","殿様","お姫様","勇者","魔王","魔法使い","海賊","桃太郎","鬼","河童","幽霊","ゾンビ","天使","神様","宇宙人","ロボット","AI","社長","総理大臣","警察官","お医者さん","歯医者さん","美容師","コンビニの店員","タクシーの運転手","宿屋の主人","探偵","泥棒","アイドル","動画配信者","力士","審判","犬","猫","ゴリラ","ペンギン"],"ijin":["織田信長","豊臣秀吉","徳川家康","聖徳太子","卑弥呼","紫式部","源義経","宮本武蔵","伊能忠敬","坂本龍馬","西郷隆盛","福沢諭吉","野口英世","ペリー","ナポレオン","クレオパトラ","ガリレオ","ベートーベン","エジソン","アインシュタイン"],"basho":["学校","教室","保健室","職員室","塾","回転ずし","コンビニ","スーパー","ラーメン屋","病院","床屋","遊園地","お化け屋敷","動物園","水族館","温泉","銭湯","図書館","映画館","駅","空港","新幹線","エレベーター","公園","プール","キャンプ場","無人島","宇宙ステーション","お城","竜宮城","天国","地獄"],"gyoji":["運動会","遠足","修学旅行","授業参観","入学式","卒業式","席替え","給食","掃除の時間","避難訓練","夏休み","お正月","節分","お花見","ハロウィン","クリスマス","誕生日会","結婚式","家族旅行","大掃除","お留守番","家族会議"],"namae":["必殺技","戦隊ヒーロー","怪獣","妖怪","忍術","魔法の呪文","伝説の剣","ロボット","ゆるキャラ","ペット","お菓子","ラーメン屋","温泉","新幹線","台風","星","村","バンド","しこ名","薬","スポーツ"],"iikae":["いただきます","ごちそうさま","おはよう","ありがとう","ごめんなさい","おやすみ","宿題","早起き","二度寝","寝坊","月曜日","夏休み","おこづかい","反抗期","筋肉痛","親孝行","年賀状","鬼ごっこ","立ち入り禁止","一生のお願い"]},"front":[{"text":"心配性の","fits":["hito"]},{"text":"声が小さすぎる","fits":["hito"]},{"text":"涙もろい","fits":["hito"]},{"text":"寝不足の","fits":["hito"]},{"text":"方向音痴の","fits":["hito"]},{"text":"人見知りの","fits":["hito"]},{"text":"自信満々の","fits":["hito"]},{"text":"正直すぎる","fits":["hito"]},{"text":"忘れっぽい","fits":["hito"]},{"text":"筋肉ムキムキの","fits":["hito"]},{"text":"反抗期の","fits":["hito"]},{"text":"絶対に怒らない","fits":["hito"]},{"text":"ずっと謝っている","fits":["hito"]},{"text":"妙に礼儀正しい","fits":["hito"]},{"text":"目立ちたがりの","fits":["hito"]},{"text":"おばあちゃんが経営する","fits":["basho"]},{"text":"予算がない","fits":["basho","gyoji"]},{"text":"ルールが多すぎる","fits":["basho","gyoji"]},{"text":"手作り感がすごい","fits":["basho","gyoji"]},{"text":"5歳児が考えた","fits":["basho","gyoji"]},{"text":"やる気のない","fits":["hito","basho","gyoji"]},{"text":"優しすぎる","fits":["hito","basho","gyoji"]},{"text":"せっかちな","fits":["hito","basho","gyoji"]},{"text":"ケチな","fits":["hito","basho","gyoji"]},{"text":"最新型の","fits":["hito","basho","gyoji"]},{"text":"昭和っぽい","fits":["hito","basho","gyoji"]},{"text":"平和主義の","fits":["hito","basho","gyoji"]},{"text":"世界一ゆるい","fits":["hito","basho","gyoji"]},{"text":"省エネの","fits":["hito","basho","gyoji"]},{"text":"時代を先取りしすぎた","fits":["hito","basho","gyoji"]}],"exclude":[],"kotowaza":{"note":"ことわざモード用。text の {X} が穴。blanks は穴の数（2のときは入力欄も2つ）。reading は読みがな。similar が同じ言葉どうしは意味が近いので、意味当てクイズの選択肢に一緒に出さない。","prompt":"意味はそのままで、現代版を作ろう。","maxLenPerBlank":10,"items":[{"kind":"kotowaza","original":"石の上にも三年","reading":"いしのうえにもさんねん","text":"{X}の上にも三年","blanks":1,"meaning":"つらくても辛抱強く続ければ、やがて報われる"},{"kind":"kotowaza","original":"猫に小判","reading":"ねこにこばん","text":"{X}に小判","blanks":1,"meaning":"価値の分からない人に貴重な物をあげても、むだになる","similar":"a"},{"kind":"kotowaza","original":"花より団子","reading":"はなよりだんご","text":"花より{X}","blanks":1,"meaning":"見て楽しむ物より、実際に役立つ物のほうがよい"},{"kind":"kotowaza","original":"犬も歩けば棒に当たる","reading":"いぬもあるけばぼうにあたる","text":"犬も歩けば{X}に当たる","blanks":1,"meaning":"動き回ると、思いがけない災難や幸運に出会う"},{"kind":"kotowaza","original":"急がば回れ","reading":"いそがばまわれ","text":"急がば{X}","blanks":1,"meaning":"急ぐときほど、遠回りでも安全な道を行くほうが早い","similar":"d"},{"kind":"kotowaza","original":"鬼に金棒","reading":"おににかなぼう","text":"{X}に金棒","blanks":1,"meaning":"強い者が、さらに強くなる"},{"kind":"kotowaza","original":"塵も積もれば山となる","reading":"ちりもつもればやまとなる","text":"{X}も積もれば山となる","blanks":1,"meaning":"小さなことでも、積み重ねれば大きなものになる"},{"kind":"kotowaza","original":"二階から目薬","reading":"にかいからめぐすり","text":"二階から{X}","blanks":1,"meaning":"回りくどくて、効き目がない","similar":"c"},{"kind":"kotowaza","original":"猿も木から落ちる","reading":"さるもきからおちる","text":"{X}も{X}から落ちる","blanks":2,"meaning":"名人でも、失敗することがある","similar":"b"},{"kind":"kotowaza","original":"棚からぼたもち","reading":"たなからぼたもち","text":"棚から{X}","blanks":1,"meaning":"何もしないのに、思いがけない幸運がやってくる"},{"kind":"kotowaza","original":"泣きっ面に蜂","reading":"なきっつらにはち","text":"泣きっ面に{X}","blanks":1,"meaning":"悪いことの上に、さらに悪いことが重なる"},{"kind":"kotowaza","original":"馬の耳に念仏","reading":"うまのみみにねんぶつ","text":"{X}の耳に念仏","blanks":1,"meaning":"いくら言い聞かせても、まったく効き目がない","similar":"c"},{"kind":"kotowaza","original":"豚に真珠","reading":"ぶたにしんじゅ","text":"{X}に真珠","blanks":1,"meaning":"価値の分からない者に、貴重な物は役に立たない","similar":"a"},{"kind":"kotowaza","original":"月とすっぽん","reading":"つきとすっぽん","text":"月と{X}","blanks":1,"meaning":"比べものにならないほど、違いが大きい"},{"kind":"kotowaza","original":"石橋をたたいて渡る","reading":"いしばしをたたいてわたる","text":"{X}をたたいて渡る","blanks":1,"meaning":"用心の上にも用心を重ねる"},{"kind":"kotowaza","original":"灯台下暗し","reading":"とうだいもとくらし","text":"{X}下暗し","blanks":1,"meaning":"身近なことほど、かえって気づきにくい"},{"kind":"kotowaza","original":"のれんに腕押し","reading":"のれんにうでおし","text":"のれんに{X}","blanks":1,"meaning":"手ごたえがなく、張り合いがない","similar":"c"},{"kind":"kotowaza","original":"笑う門には福来る","reading":"わらうかどにはふくきたる","text":"笑う門には{X}来る","blanks":1,"meaning":"いつも笑っている家には、幸せがやってくる"},{"kind":"kotowaza","original":"三人寄れば文殊の知恵","reading":"さんにんよればもんじゅのちえ","text":"三人寄れば{X}","blanks":1,"meaning":"平凡な人でも、三人で相談すればよい考えが出る"},{"kind":"kotowaza","original":"百聞は一見にしかず","reading":"ひゃくぶんはいっけんにしかず","text":"百聞は{X}にしかず","blanks":1,"meaning":"何度も聞くより、一度自分の目で見るほうが確かだ"},{"kind":"kotowaza","original":"早起きは三文の徳","reading":"はやおきはさんもんのとく","text":"早起きは{X}の徳","blanks":1,"meaning":"早起きをすると、何かよいことがある"},{"kind":"kotowaza","original":"善は急げ","reading":"ぜんはいそげ","text":"{X}は急げ","blanks":1,"meaning":"よいと思ったことは、すぐに実行するのがよい"},{"kind":"kotowaza","original":"能ある鷹は爪を隠す","reading":"のうあるたかはつめをかくす","text":"能ある{X}は{X}を隠す","blanks":2,"meaning":"本当に力のある人は、それを見せびらかさない"},{"kind":"kotowaza","original":"時は金なり","reading":"ときはかねなり","text":"時は{X}なり","blanks":1,"meaning":"時間はお金と同じくらい大切だ"},{"kind":"kotowaza","original":"知らぬが仏","reading":"しらぬがほとけ","text":"知らぬが{X}","blanks":1,"meaning":"知らなければ、腹も立たず平気でいられる"},{"kind":"kotowaza","original":"雨降って地固まる","reading":"あめふってじかたまる","text":"{X}降って地固まる","blanks":1,"meaning":"もめごとの後は、かえって前よりよい状態になる"},{"kind":"kotowaza","original":"出る杭は打たれる","reading":"でるくいはうたれる","text":"出る{X}は打たれる","blanks":1,"meaning":"目立つ人は、人からにくまれたり、じゃまされたりしやすい"},{"kind":"kotowaza","original":"好きこそ物の上手なれ","reading":"すきこそもののじょうずなれ","text":"好きこそ{X}の上手なれ","blanks":1,"meaning":"好きなことは熱心にやるので、上達が早い"},{"kind":"kotowaza","original":"類は友を呼ぶ","reading":"るいはともをよぶ","text":"{X}は友を呼ぶ","blanks":1,"meaning":"似た者どうしは、自然に集まる"},{"kind":"kotowaza","original":"仏の顔も三度まで","reading":"ほとけのかおもさんどまで","text":"{X}の顔も三度まで","blanks":1,"meaning":"どんなにおだやかな人でも、何度もひどいことをされれば怒る"},{"kind":"kotowaza","original":"七転び八起き","reading":"ななころびやおき","text":"七転び{X}","blanks":1,"meaning":"何度失敗しても、あきらめずに立ち上がる"},{"kind":"kotowaza","original":"腐っても鯛","reading":"くさってもたい","text":"腐っても{X}","blanks":1,"meaning":"本当によい物は、少し悪くなっても値打ちがある"},{"kind":"kotowaza","original":"弘法にも筆の誤り","reading":"こうぼうにもふでのあやまり","text":"{X}にも筆の誤り","blanks":1,"meaning":"どんな名人でも、ときには失敗する","similar":"b"},{"kind":"kotowaza","original":"井の中の蛙大海を知らず","reading":"いのなかのかわずたいかいをしらず","text":"{X}の中の蛙大海を知らず","blanks":1,"meaning":"せまい世界しか知らず、広い世界があることを知らない"},{"kind":"kotowaza","original":"論より証拠","reading":"ろんよりしょうこ","text":"論より{X}","blanks":1,"meaning":"あれこれ言い合うより、証拠を見せるほうがはっきりする"},{"kind":"kotowaza","original":"果報は寝て待て","reading":"かほうはねてまて","text":"{X}は寝て待て","blanks":1,"meaning":"幸運はあせらず、気長に待つのがよい"},{"kind":"kotowaza","original":"かわいい子には旅をさせよ","reading":"かわいいこにはたびをさせよ","text":"かわいい子には{X}をさせよ","blanks":1,"meaning":"子どもがかわいいなら、甘やかさずに苦労を経験させるのがよい"},{"kind":"kotowaza","original":"口は災いの元","reading":"くちはわざわいのもと","text":"{X}は災いの元","blanks":1,"meaning":"うっかり言ったことが、災難を招くことがある"},{"kind":"kotowaza","original":"後悔先に立たず","reading":"こうかいさきにたたず","text":"{X}先に立たず","blanks":1,"meaning":"終わってから悔やんでも、取り返しがつかない"},{"kind":"kotowaza","original":"転ばぬ先の杖","reading":"ころばぬさきのつえ","text":"転ばぬ先の{X}","blanks":1,"meaning":"失敗しないように、前もって用意しておく"},{"kind":"kotowaza","original":"失敗は成功のもと","reading":"しっぱいはせいこうのもと","text":"{X}は成功のもと","blanks":1,"meaning":"失敗しても、その原因を直せば成功に近づく"},{"kind":"kotowaza","original":"住めば都","reading":"すめばみやこ","text":"住めば{X}","blanks":1,"meaning":"どんな所でも、住み慣れればよい所に思えてくる"},{"kind":"kotowaza","original":"備えあれば憂いなし","reading":"そなえあればうれいなし","text":"{X}あれば憂いなし","blanks":1,"meaning":"ふだんから準備しておけば、いざというとき心配がない"},{"kind":"kotowaza","original":"立つ鳥跡を濁さず","reading":"たつとりあとをにごさず","text":"立つ{X}跡を濁さず","blanks":1,"meaning":"立ち去るときは、きれいに後始末をしていく"},{"kind":"kotowaza","original":"旅は道連れ世は情け","reading":"たびはみちづれよはなさけ","text":"旅は{X}世は情け","blanks":1,"meaning":"旅に連れがいると心強いように、世の中も助け合いが大切だ"},{"kind":"kotowaza","original":"鉄は熱いうちに打て","reading":"てつはあついうちにうて","text":"{X}は熱いうちに打て","blanks":1,"meaning":"物事は、時機をのがさず熱意のあるうちにやるのがよい"},{"kind":"kotowaza","original":"捕らぬ狸の皮算用","reading":"とらぬたぬきのかわざんよう","text":"捕らぬ{X}の皮算用","blanks":1,"meaning":"まだ手に入れていないものを当てにして、計画を立てる"},{"kind":"kotowaza","original":"どんぐりの背比べ","reading":"どんぐりのせいくらべ","text":"{X}の背比べ","blanks":1,"meaning":"どれも同じくらいで、特にすぐれたものがない"},{"kind":"kotowaza","original":"飛んで火に入る夏の虫","reading":"とんでひにいるなつのむし","text":"飛んで{X}に入る夏の虫","blanks":1,"meaning":"自分から進んで、危険なところに飛びこむ"},{"kind":"kotowaza","original":"情けは人のためならず","reading":"なさけはひとのためならず","text":"{X}は人のためならず","blanks":1,"meaning":"人に親切にすれば、めぐりめぐって自分によいことが返ってくる"},{"kind":"kotowaza","original":"ぬかに釘","reading":"ぬかにくぎ","text":"ぬかに{X}","blanks":1,"meaning":"手ごたえがなく、効き目がない","similar":"c"},{"kind":"kotowaza","original":"寝耳に水","reading":"ねみみにみず","text":"寝耳に{X}","blanks":1,"meaning":"突然のことで、とてもびっくりする"},{"kind":"kotowaza","original":"人のふり見てわがふり直せ","reading":"ひとのふりみてわがふりなおせ","text":"{X}見てわがふり直せ","blanks":1,"meaning":"他の人の行いを見て、自分の行いを直す"},{"kind":"kotowaza","original":"火のない所に煙は立たぬ","reading":"ひのないところにけむりはたたぬ","text":"{X}のない所に煙は立たぬ","blanks":1,"meaning":"うわさが立つのは、何か原因があるからだ"},{"kind":"kotowaza","original":"下手の横好き","reading":"へたのよこずき","text":"下手の{X}","blanks":1,"meaning":"下手なのに、そのことが大好きで熱心だ"},{"kind":"kotowaza","original":"負けるが勝ち","reading":"まけるがかち","text":"{X}が勝ち","blanks":1,"meaning":"むりに争わず相手にゆずるほうが、結局は得になる"},{"kind":"kotowaza","original":"身から出た錆","reading":"みからでたさび","text":"身から出た{X}","blanks":1,"meaning":"自分のした悪い行いのせいで、自分が苦しむ"},{"kind":"kotowaza","original":"餅は餅屋","reading":"もちはもちや","text":"{X}は{X}屋","blanks":2,"meaning":"何事も、その道の専門家に任せるのが一番だ"},{"kind":"kotowaza","original":"安物買いの銭失い","reading":"やすものがいのぜにうしない","text":"安物買いの{X}","blanks":1,"meaning":"安い物は品質が悪く、かえって損をする"},{"kind":"kotowaza","original":"良薬は口に苦し","reading":"りょうやくはくちににがし","text":"{X}は口に苦し","blanks":1,"meaning":"ためになる忠告ほど、聞くのがつらい"},{"kind":"kanyoku","original":"猫の手も借りたい","reading":"ねこのてもかりたい","text":"{X}の手も借りたい","blanks":1,"meaning":"とても忙しくて、だれでもいいから手伝ってほしい"},{"kind":"kanyoku","original":"目から鱗が落ちる","reading":"めからうろこがおちる","text":"目から{X}が落ちる","blanks":1,"meaning":"あることをきっかけに、急に物事がよく分かるようになる"},{"kind":"kanyoku","original":"喉から手が出る","reading":"のどからてがでる","text":"喉から{X}が出る","blanks":1,"meaning":"ほしくてほしくて、たまらない"},{"kind":"kanyoku","original":"顔から火が出る","reading":"かおからひがでる","text":"顔から{X}が出る","blanks":1,"meaning":"とても恥ずかしくて、顔が真っ赤になる"},{"kind":"kanyoku","original":"足が棒になる","reading":"あしがぼうになる","text":"足が{X}になる","blanks":1,"meaning":"歩きすぎや立ちすぎで、足がひどく疲れる"},{"kind":"kanyoku","original":"耳にたこができる","reading":"みみにたこができる","text":"耳に{X}ができる","blanks":1,"meaning":"同じことを何度も聞かされて、うんざりする"},{"kind":"kanyoku","original":"首を長くして待つ","reading":"くびをながくしてまつ","text":"{X}を長くして待つ","blanks":1,"meaning":"今か今かと、楽しみに待つ"},{"kind":"kanyoku","original":"油を売る","reading":"あぶらをうる","text":"{X}を売る","blanks":1,"meaning":"仕事の途中で、むだ話などをして怠ける"},{"kind":"kanyoku","original":"猫をかぶる","reading":"ねこをかぶる","text":"{X}をかぶる","blanks":1,"meaning":"本当の性格をかくして、おとなしそうに見せる"},{"kind":"kanyoku","original":"馬が合う","reading":"うまがあう","text":"{X}が合う","blanks":1,"meaning":"気がよく合う"},{"kind":"kanyoku","original":"腕が鳴る","reading":"うでがなる","text":"{X}が鳴る","blanks":1,"meaning":"自分の力を見せたくて、うずうずする"},{"kind":"kanyoku","original":"鼻が高い","reading":"はながたかい","text":"{X}が高い","blanks":1,"meaning":"誇らしく、得意な気持ちだ"},{"kind":"kanyoku","original":"口が軽い","reading":"くちがかるい","text":"{X}が軽い","blanks":1,"meaning":"言ってはいけないことまで、すぐしゃべってしまう"},{"kind":"kanyoku","original":"雀の涙","reading":"すずめのなみだ","text":"{X}の涙","blanks":1,"meaning":"ほんのわずかしかない"},{"kind":"kanyoku","original":"朝飯前","reading":"あさめしまえ","text":"{X}前","blanks":1,"meaning":"とても簡単にできる"},{"kind":"kanyoku","original":"お茶を濁す","reading":"おちゃをにごす","text":"{X}を濁す","blanks":1,"meaning":"いいかげんなことを言って、その場をごまかす"},{"kind":"kanyoku","original":"水に流す","reading":"みずにながす","text":"{X}に流す","blanks":1,"meaning":"過去のもめごとを、なかったことにする"},{"kind":"kanyoku","original":"手に汗を握る","reading":"てにあせをにぎる","text":"手に{X}を握る","blanks":1,"meaning":"はらはらして、緊張する"},{"kind":"kanyoku","original":"足を引っ張る","reading":"あしをひっぱる","text":"{X}を引っ張る","blanks":1,"meaning":"人の成功や前進のじゃまをする"},{"kind":"kanyoku","original":"目が点になる","reading":"めがてんになる","text":"目が{X}になる","blanks":1,"meaning":"びっくりして、あきれる"},{"kind":"kanyoku","original":"頭が上がらない","reading":"あたまがあがらない","text":"{X}が上がらない","blanks":1,"meaning":"相手に負い目があって、対等にふるまえない"},{"kind":"kanyoku","original":"開いた口がふさがらない","reading":"あいたくちがふさがらない","text":"開いた{X}がふさがらない","blanks":1,"meaning":"あきれて、ものが言えない"},{"kind":"kanyoku","original":"揚げ足を取る","reading":"あげあしをとる","text":"{X}を取る","blanks":1,"meaning":"人の言いまちがいや言葉じりをとらえて、からかう"},{"kind":"kanyoku","original":"顔が広い","reading":"かおがひろい","text":"{X}が広い","blanks":1,"meaning":"知り合いが多い"},{"kind":"kanyoku","original":"肩を持つ","reading":"かたをもつ","text":"{X}を持つ","blanks":1,"meaning":"味方をする"},{"kind":"kanyoku","original":"口車に乗る","reading":"くちぐるまにのる","text":"{X}に乗る","blanks":1,"meaning":"うまい言葉にだまされる"},{"kind":"kanyoku","original":"腰を抜かす","reading":"こしをぬかす","text":"{X}を抜かす","blanks":1,"meaning":"とてもびっくりして、立てなくなる"},{"kind":"kanyoku","original":"さじを投げる","reading":"さじをなげる","text":"{X}を投げる","blanks":1,"meaning":"見込みがないと、あきらめる"},{"kind":"kanyoku","original":"舌を巻く","reading":"したをまく","text":"{X}を巻く","blanks":1,"meaning":"とても感心して、おどろく"},{"kind":"kanyoku","original":"尻に火がつく","reading":"しりにひがつく","text":"尻に{X}がつく","blanks":1,"meaning":"物事がさしせまって、あわてる"},{"kind":"kanyoku","original":"棚に上げる","reading":"たなにあげる","text":"{X}に上げる","blanks":1,"meaning":"自分に都合の悪いことは、知らないふりをする"},{"kind":"kanyoku","original":"手を焼く","reading":"てをやく","text":"{X}を焼く","blanks":1,"meaning":"あつかいに困る"},{"kind":"kanyoku","original":"歯が立たない","reading":"はがたたない","text":"{X}が立たない","blanks":1,"meaning":"相手が強すぎて、かなわない"},{"kind":"kanyoku","original":"腹を割る","reading":"はらをわる","text":"{X}を割る","blanks":1,"meaning":"本当の気持ちをかくさずに話す"},{"kind":"kanyoku","original":"へそを曲げる","reading":"へそをまげる","text":"{X}を曲げる","blanks":1,"meaning":"きげんを悪くして、すなおでなくなる"},{"kind":"kanyoku","original":"骨が折れる","reading":"ほねがおれる","text":"{X}が折れる","blanks":1,"meaning":"苦労する。手間がかかる"},{"kind":"kanyoku","original":"耳が痛い","reading":"みみがいたい","text":"{X}が痛い","blanks":1,"meaning":"自分の弱点を言われて、聞くのがつらい"},{"kind":"kanyoku","original":"胸をなでおろす","reading":"むねをなでおろす","text":"{X}をなでおろす","blanks":1,"meaning":"心配ごとがなくなって、ほっとする"},{"kind":"kanyoku","original":"目に入れても痛くない","reading":"めにいれてもいたくない","text":"{X}に入れても痛くない","blanks":1,"meaning":"かわいくて、たまらない"},{"kind":"kanyoku","original":"三日坊主","reading":"みっかぼうず","text":"三日{X}","blanks":1,"meaning":"あきっぽくて、長続きしない"}]}};</script>
+<script>/* 面白い事をyeah: お題のくじ（純粋な計算。乱数は呼び出し側から。仕様 docs/01_spec.md §2、原本 §5・§5.1）
+ * D は data/odai.json の中身。ブラウザでは window.YOD、Node では module.exports。 */
+(function (root) {
+  'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+
+  const FAMILY_DEFAULT = ['おとんぴん', 'おかんぴん', 'ちょーじょ', 'じーじょ', 'ちょーなん']; // ユーザー決定 Q3（偽名）
+  const P_SHIBARI = 1 / 4, P_FAMILY = 1 / 3, P_CUSTOM = 1 / 5; // D1
+  const MAX_ANSWER = 20;
+
+  const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length)];
+  function shuffle(arr, rnd) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  /** 文字の数（入力した文字の数。前後の空白は除く。漢字・小さい字・ー も1文字） */
+  const countChars = (s) => Array.from(String(s == null ? '' : s).trim()).length;
+  const join = (parts) => parts.map((p) => p.s).join('');
+
+  /**
+   * 文の {A}{X}{N} を部品に分ける。vals = {A, X, N}。くじで決まった部品には lot（1, 2）をつける（画面で枠を付ける）
+   */
+  function toParts(text, vals) {
+    const out = []; let lot = 0;
+    for (const seg of String(text).split(/(\{[AXN]\})/)) {
+      if (!seg) continue;
+      const m = /^\{([AXN])\}$/.exec(seg);
+      if (m) out.push({ s: String(vals[m[1]]), lot: ++lot });
+      else out.push({ s: seg });
+    }
+    return out;
+  }
+
+  /** 「人」のくじに入れる言葉（人・偉人）。家族の名前はオンのとき 1/3 */
+  function pickWord(D, slot, opts, rnd) {
+    if (slot === 'hito') {
+      const fam = opts.family ? (opts.names || []) : [];
+      if (fam.length && rnd() < P_FAMILY) return pick(fam, rnd);
+      return pick(D.words.hito.concat(D.words.ijin || []), rnd);
+    }
+    return pick(D.words[slot], rnd);
+  }
+
+  /**
+   * ふつうのお題を1つ。opts = { family, names[], customs[{text}], used: Set(文) }
+   * 戻り値 { kind:'normal'|'shibari'|'custom', text, parts, n? }
+   */
+  function drawNormal(D, opts, rnd) {
+    opts = opts || {};
+    const used = opts.used || new Set();
+    const excl = new Set((D.exclude || []).map(String));
+    const ok = (text) => !used.has(text) && !excl.has(text);
+    const customs = (opts.customs || []).filter((c) => c && c.text && ok(String(c.text)));
+    for (let tries = 0; tries < 500; tries++) {
+      if (customs.length && rnd() < P_CUSTOM) {
+        const c = pick(customs, rnd);
+        return { kind: 'custom', text: String(c.text), parts: [{ s: String(c.text) }] };
+      }
+      if (rnd() < P_SHIBARI) {
+        const t = pick(D.shibari.templates, rnd);
+        const n = D.shibari.nMin + Math.floor(rnd() * (D.shibari.nMax - D.shibari.nMin + 1));
+        const parts = toParts(t, { N: n });
+        const text = join(parts);
+        if (ok(text)) return { kind: 'shibari', text, parts, n };
+        continue;
+      }
+      const t = pick(D.templates, rnd);
+      const slot = pick(t.slots, rnd);
+      const X = pickWord(D, slot, opts, rnd);
+      let A = '';
+      if (t.text.includes('{A}')) {
+        const fronts = D.front.filter((f) => f.fits.includes(slot));
+        if (!fronts.length) continue;
+        A = pick(fronts, rnd).text;
+      }
+      const parts = toParts(t.text, { A, X });
+      const text = join(parts);
+      if (ok(text)) return { kind: 'normal', text, parts, type: t.type };
+    }
+    throw new Error('お題を作れませんでした');
+  }
+
+  /** ことわざのお題を1つ。usedKoto: 出た番号の Set */
+  function drawKoto(D, usedKoto, rnd) {
+    const items = D.kotowaza.items;
+    const pool = items.map((_, i) => i).filter((i) => !(usedKoto && usedKoto.has(i)));
+    const i = pick(pool.length ? pool : items.map((_, k) => k), rnd);
+    const it = items[i];
+    const parts = []; let hole = 0;
+    for (const seg of it.text.split(/(\{X\})/)) { if (!seg) continue; if (seg === '{X}') parts.push({ s: '〇〇', hole: hole++ }); else parts.push({ s: seg }); }
+    return { kind: 'koto', koto: i, text: it.text, parts, blanks: it.blanks };
+  }
+
+  /**
+   * 2ラウンドのお題。mode: 'normal'|'koto'|'mix'。まぜこぜは1つずつ、順はくじ
+   * 各ラウンドに発表順の種 seed（0〜2^31）をつける
+   */
+  function drawRounds(D, mode, opts, rnd) {
+    const kinds = mode === 'koto' ? ['koto', 'koto'] : mode === 'mix' ? shuffle(['normal', 'koto'], rnd) : ['normal', 'normal'];
+    const used = new Set(), usedKoto = new Set();
+    return kinds.map((k) => {
+      const r = k === 'koto' ? drawKoto(D, usedKoto, rnd) : drawNormal(D, Object.assign({}, opts, { used }), rnd);
+      if (r.kind === 'koto') usedKoto.add(r.koto); else used.add(r.text);
+      r.seed = Math.floor(rnd() * 2147483647);
+      return r;
+    });
+  }
+
+  /** 意味当てクイズ。kotoIdxs: その日のことわざの番号。同じ kind から、similar が同じものは入れない */
+  function drawQuiz(D, kotoIdxs, rnd) {
+    if (!kotoIdxs.length) return null;
+    const items = D.kotowaza.items;
+    const k = pick(kotoIdxs, rnd), it = items[k];
+    const pool = shuffle(items.map((_, i) => i).filter((i) => i !== k && items[i].kind === it.kind && !(it.similar && items[i].similar === it.similar)), rnd);
+    const wrong = [];
+    for (const i of pool) {
+      if (items[i].similar && wrong.some((w) => items[w].similar === items[i].similar)) continue; // 選択肢どうしも重ならない
+      wrong.push(i);
+      if (wrong.length === 3) break;
+    }
+    if (wrong.length < 3) throw new Error('クイズの選択肢を作れませんでした');
+    const choices = shuffle([k].concat(wrong), rnd);
+    return { koto: k, choices, answer: choices.indexOf(k) };
+  }
+
+  /** 回答の形が正しいか（ラウンドのお題に対して）。a: 穴ごとの文字の配列 */
+  function validAnswer(D, round, a) {
+    if (!Array.isArray(a)) return false;
+    if (round.kind === 'koto') {
+      const max = D.kotowaza.maxLenPerBlank, b = round.blanks || 1;
+      return a.length === b && a.every((x) => typeof x === 'string' && countChars(x) >= 1 && countChars(x) <= max);
+    }
+    if (a.length !== 1 || typeof a[0] !== 'string') return false;
+    const c = countChars(a[0]);
+    if (round.kind === 'shibari') return c === round.n;
+    return c >= 1 && c <= MAX_ANSWER;
+  }
+  /** 回答を、発表で見せる形に（ことわざは穴を埋めた形） */
+  function answerText(round, a) {
+    if (round.kind !== 'koto') return String(a[0]).trim();
+    let i = 0;
+    return round.parts.map((p) => (p.hole != null ? String(a[i++] || '').trim() : p.s)).join('');
+  }
+
+  const api = { FAMILY_DEFAULT, P_SHIBARI, P_FAMILY, P_CUSTOM, MAX_ANSWER, pick, shuffle, countChars, toParts, drawNormal, drawKoto, drawRounds, drawQuiz, validAnswer, answerText };
+  if (isNode) module.exports = api;
+  else root.YOD = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* 面白い事をyeah: 進行の再生（純粋な計算。仕様 docs/01_spec.md §2〜§3）
+ * 全端末が同じ meta と記録から同じ状態を出す。端末の時刻・presence は見ない。
+ * ブラウザでは window.YEN、Node では module.exports。 */
+(function (root) {
+  'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+  const O = isNode ? require('./odai.js') : root.YOD;
+
+  const ENGINE_VER = 1;
+  const MIN_PLAYERS = 3, MAX_PLAYERS = 10, ROUNDS = 2, KOTO_COUNT = 100;
+  const LIMIT = { odai: 10000, odaiKoto: 15000, answer: 45000, reveal: 10000, vote: 20000, result: 20000, quiz: 15000 };
+  const KINDS = ['next', 'to'];
+  const DATA = { kotowaza: { maxLenPerBlank: 10 } }; // validAnswer に渡す（ことわざの穴ごとの上限）
+
+  /** 仕様 §3 の乱数（x = x*1664525+1013904223 mod 2^32） */
+  function lcg(seed) { let x = seed >>> 0; return () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; }
+  /** 発表の順: pid を文字列順に並べて、seed の乱数で Fisher–Yates（末尾から） */
+  function revealOrder(pids, seed) {
+    const a = pids.slice().sort(), rnd = lcg(seed);
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  /** meta が正しくなければ理由の文字列 */
+  function badMeta(meta) {
+    const ps = meta.players, n = ps.length;
+    if (n < MIN_PLAYERS || n > MAX_PLAYERS || new Set(ps).size !== n || !ps.every((p) => typeof p === 'string' && p)) return '参加者';
+    const R = meta.rounds;
+    if (!Array.isArray(R) || R.length !== ROUNDS) return 'お題';
+    for (const r of R) {
+      if (!r || !['normal', 'shibari', 'custom', 'koto'].includes(r.kind) || typeof r.text !== 'string' || !Array.isArray(r.parts) || !r.parts.length) return 'お題';
+      if (!r.parts.every((p) => p && typeof p.s === 'string')) return 'お題';
+      if (r.kind === 'shibari' && !(Number.isInteger(r.n) && r.n >= 3 && r.n <= 7)) return 'お題';
+      if (r.kind === 'koto') {
+        if (!(Number.isInteger(r.koto) && r.koto >= 0 && r.koto < KOTO_COUNT)) return 'お題';
+        const holes = r.parts.filter((p) => p.hole != null).length;
+        if (!(holes >= 1 && holes <= 2) || r.blanks !== holes) return 'お題';
+      }
+      if (!Number.isInteger(r.seed) || r.seed < 0) return 'お題';
+    }
+    const pa = meta.parents;
+    if (!Array.isArray(pa) || pa.length !== ROUNDS || !pa.every((s) => Number.isInteger(s) && s >= 0 && s < n) || pa[0] === pa[1]) return '親';
+    const hasKoto = R.some((r) => r.kind === 'koto');
+    const q = meta.quiz;
+    if (hasKoto !== !!q) return 'クイズ';
+    if (q) {
+      if (!Array.isArray(q.choices) || q.choices.length !== 4 || new Set(q.choices).size !== 4 || !q.choices.every((c) => Number.isInteger(c) && c >= 0 && c < KOTO_COUNT)) return 'クイズ';
+      if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3 || q.choices[q.answer] !== q.koto) return 'クイズ';
+    }
+    return null;
+  }
+
+  /** 人ごとの版 {v0:{…,t}, v1:…} → [{n, t, …}]（番号 0〜99） */
+  function versions(obj) {
+    const out = [];
+    if (!obj || typeof obj !== 'object') return out;
+    for (const k of Object.keys(obj)) {
+      const m = /^v(\d{1,2})$/.exec(k), x = obj[k];
+      if (m && x && typeof x.t === 'number') out.push(Object.assign({ n: Number(m[1]) }, x));
+    }
+    return out;
+  }
+  /** 条件に合う版のうち最後のもの（t が最大、同じなら n が大きい） */
+  function latest(vs) { let b = null; for (const v of vs) if (!b || v.t > b.t || (v.t === b.t && v.n > b.n)) b = v; return b; }
+
+  /**
+   * 記録から状態を出す。rec = { log[], join{pid:{t,name}}, answers{r:{pid:{vN:{a,t}}}}, votes{r:{pid:{first,second,t}}}, quiz{pid:{vN:{c,t}}} }
+   * 戻り値 st（主なもの）:
+   *   phase 'odai'|'answer'|'reveal'|'vote'|'result'|'quiz'|'final'、round、step（発表の番号）、start、deadline、mark、stopped
+   *   P[r]（ラウンドの参加者 pid）、names（join の名前も含む）、rounds[r]（終わったラウンドの結果）、total{pid}、answered{pid}（今の回答の有無）、voted{pid}
+   *   rounds[r] = { answers{pid:a}, order[pid], votes{pid:{first,second}}, zab{pid}, firsts{pid}, seconds{pid} }
+   */
+  function replay(meta, rec) {
+    rec = rec || {};
+    const log = rec.log || [], joins = rec.join || {}, ansRec = rec.answers || {}, voteRec = rec.votes || {}, quizRec = rec.quiz || {};
+    const st = {
+      phase: 'odai', round: 0, step: 0, start: meta.createdAt, stopped: null,
+      P: [meta.players.slice()], names: Object.assign({}, meta.names || {}), parents: [], rounds: [], total: {},
+      answered: {}, voted: {}, quizResult: null, cur: null,
+    };
+    const bad = badMeta(meta);
+    if (bad) { st.stopped = bad; return finish(st, meta); }
+    st.parents = meta.parents.map((s) => meta.players[s]);
+    for (const p of meta.players) st.total[p] = 0;
+    const R = meta.rounds;
+    let cur = null; // 今のラウンドの途中経過 {answers, order}
+
+    const P = () => st.P[st.round];
+    const inP = (pid) => P().includes(pid);
+    const begin = (phase, t) => { st.phase = phase; st.start = t; };
+    const odaiLimit = (r) => (R[r].kind === 'koto' ? LIMIT.odaiKoto : LIMIT.odai);
+
+    // ---- 回答 ----
+    const validVersions = (pid) => versions(ansRec[st.round] && ansRec[st.round][pid])
+      .filter((v) => v.t >= st.start && O.validAnswer(DATA, R[st.round], Array.isArray(v.a) ? v.a : objArr(v.a)))
+      .map((v) => Object.assign({}, v, { a: Array.isArray(v.a) ? v.a : objArr(v.a) }));
+    /** 早締めの時刻（全員が締め切り前に有効な版を出した）。無ければ null */
+    const answerClose = () => {
+      let mx = -Infinity;
+      for (const p of P()) {
+        const vs = validVersions(p).filter((v) => v.t < st.start + LIMIT.answer);
+        if (!vs.length) return null;
+        mx = Math.max(mx, Math.min(...vs.map((v) => v.t)));
+      }
+      return mx;
+    };
+    const finishAnswer = (t, early) => {
+      const answers = {};
+      for (const p of P()) {
+        const vs = validVersions(p).filter((v) => (early ? v.t <= t : v.t < st.start + LIMIT.answer));
+        const b = latest(vs);
+        if (b) answers[p] = b.a.map((x) => String(x).trim());
+      }
+      const order = revealOrder(Object.keys(answers), R[st.round].seed);
+      cur = { answers, order };
+      if (!order.length) { finishVote(t, true); return; }
+      st.step = 0; begin('reveal', t);
+    };
+
+    // ---- 投票 ----
+    const optionsOf = (pid) => cur.order.filter((a) => a !== pid);
+    const allowSecond = (pid) => P().length >= 4 && optionsOf(pid).length >= 2;
+    /** 有効な票（§2）。無効なら null */
+    const voteOf = (pid) => {
+      const v = voteRec[st.round] && voteRec[st.round][pid];
+      if (!v || typeof v.t !== 'number' || v.t < st.start || v.t >= st.start + LIMIT.vote) return null;
+      const opts = optionsOf(pid);
+      if (!opts.includes(v.first)) return null;
+      const out = { first: v.first, t: v.t };
+      if (allowSecond(pid) && v.second != null && v.second !== v.first && opts.includes(v.second)) out.second = v.second;
+      return out;
+    };
+    const voteClose = () => {
+      let mx = -Infinity, any = false;
+      for (const p of P()) {
+        if (!optionsOf(p).length) continue;
+        const v = voteOf(p);
+        if (!v) return null;
+        any = true; mx = Math.max(mx, v.t);
+      }
+      return any ? mx : null;
+    };
+    const finishVote = (t, empty) => {
+      const votes = {}, zab = {}, firsts = {}, seconds = {};
+      for (const a of cur.order) { zab[a] = 0; firsts[a] = 0; seconds[a] = 0; }
+      if (!empty) for (const p of P()) {
+        const v = voteOf(p); if (!v) continue;
+        votes[p] = { first: v.first }; zab[v.first] += 2; firsts[v.first] += 1;
+        if (v.second) { votes[p].second = v.second; zab[v.second] += 1; seconds[v.second] += 1; }
+      }
+      for (const p of P()) { if (!(p in st.total)) st.total[p] = 0; st.total[p] += zab[p] || 0; }
+      st.rounds[st.round] = { answers: cur.answers, order: cur.order, votes, zab, firsts, seconds, P: P().slice() };
+      begin('result', t);
+    };
+
+    // ---- ラウンドの切り替え ----
+    const nextRound = (t) => {
+      if (st.round + 1 < ROUNDS) {
+        // 2ラウンド目の参加者: 1ラウンド目の参加者＋この時刻より前に join した人（t の早い順、同じなら pid 順、10人まで）
+        const add = Object.keys(joins).filter((p) => !st.P[0].includes(p) && joins[p] && typeof joins[p].t === 'number' && joins[p].t < t)
+          .sort((a, b) => joins[a].t - joins[b].t || (a < b ? -1 : a > b ? 1 : 0));
+        const p1 = st.P[0].concat(add).slice(0, MAX_PLAYERS);
+        for (const p of p1) if (!st.names[p] && joins[p] && joins[p].name) st.names[p] = String(joins[p].name);
+        st.P.push(p1);
+        st.round += 1; cur = null; begin('odai', t);
+      } else if (meta.quiz) begin('quiz', t);
+      else begin('final', t);
+    };
+    const finishQuiz = () => {
+      const res = {};
+      for (const p of st.P[ROUNDS - 1]) {
+        const b = latest(versions(quizRec[p]).filter((v) => v.t >= st.start && v.t < st.start + LIMIT.quiz && Number.isInteger(v.c) && v.c >= 0 && v.c <= 3));
+        res[p] = b ? { c: b.c, ok: b.c === meta.quiz.answer } : null;
+      }
+      st.quizResult = res;
+    };
+
+    /** 時刻 t までに、人ごとの記録で締まる場面を進める */
+    const settle = (t) => {
+      for (let g = 0; g < 8; g++) {
+        let c = null;
+        if (st.phase === 'answer') c = answerClose();
+        else if (st.phase === 'vote') c = voteClose();
+        if (c == null || c > t) return;
+        if (st.phase === 'answer') finishAnswer(c, true); else finishVote(c, false);
+      }
+    };
+    const markNow = () => markOf(st);
+
+    for (const a of log) {
+      if (!a || typeof a.t !== 'number' || !KINDS.includes(a.k)) continue;
+      settle(a.t);
+      if (st.phase === 'final') break;
+      const m = markNow();
+      if (a.k === 'to') {
+        const lim = limitOf(st, R);
+        if (!lim || a.f !== m || a.t < st.start + lim) continue;
+        if (st.phase === 'odai') begin('answer', a.t);
+        else if (st.phase === 'answer') finishAnswer(a.t, false);
+        else if (st.phase === 'reveal') { if (st.step + 1 < cur.order.length) { st.step += 1; begin('reveal', a.t); } else begin('vote', a.t); }
+        else if (st.phase === 'vote') finishVote(a.t, false);
+        else if (st.phase === 'result') nextRound(a.t);
+        else if (st.phase === 'quiz') { finishQuiz(); begin('final', a.t); }
+        continue;
+      }
+      // next（発表をめくる）: そのラウンドの参加者だけ・印が一致
+      if (!inP(a.p) || st.phase !== 'reveal' || a.f !== m) continue;
+      if (st.step + 1 < cur.order.length) { st.step += 1; begin('reveal', a.t); } else begin('vote', a.t);
+    }
+    settle(Infinity);
+
+    // 画面用の途中経過
+    if (st.phase === 'answer') for (const p of P()) st.answered[p] = validVersions(p).some((v) => v.t < st.start + LIMIT.answer);
+    if (st.phase === 'vote') for (const p of P()) st.voted[p] = !!voteOf(p);
+    st.cur = cur;
+    if (st.phase === 'final') st.standings = standings(st);
+    return finish(st, meta);
+  }
+  const objArr = (o) => (o && typeof o === 'object' ? Object.keys(o).filter((k) => /^\d+$/.test(k)).sort((a, b) => a - b).map((k) => o[k]) : []);
+  function limitOf(st, R) {
+    if (st.phase === 'odai') return R[st.round].kind === 'koto' ? LIMIT.odaiKoto : LIMIT.odai;
+    return LIMIT[st.phase] || null;
+  }
+  function markOf(st) {
+    if (st.phase === 'reveal') return 'reveal:' + st.round + ':' + st.step;
+    if (st.phase === 'quiz' || st.phase === 'final') return st.phase + ':0';
+    return st.phase + ':' + st.round;
+  }
+  function finish(st, meta) {
+    st.mark = markOf(st);
+    const lim = st.stopped ? null : limitOf(st, meta.rounds || []);
+    st.deadline = lim ? st.start + lim : null;
+    return st;
+  }
+
+  /** 最終の順位（同じ枚数は同じ順位）。[{pid, total, place}]、winners[pid] */
+  function standings(st) {
+    const all = st.P[st.P.length - 1];
+    const list = all.map((p) => ({ pid: p, total: st.total[p] || 0 })).sort((a, b) => b.total - a.total || (a.pid < b.pid ? -1 : a.pid > b.pid ? 1 : 0));
+    let place = 0;
+    list.forEach((x, i) => { if (i === 0 || x.total !== list[i - 1].total) place = i + 1; x.place = place; });
+    const top = list.length ? list[0].total : 0;
+    return { list, winners: list.filter((x) => x.total === top).map((x) => x.pid) };
+  }
+
+  /** 殿堂の判定（Q6）。votes: hallVotes/r/author の {pid:{t}}。押せる人＝そのラウンドの参加者のうち author 以外 */
+  function hallStatus(st, r, author, votes) {
+    const P = (st.P && st.P[r]) || [];
+    const eligible = P.filter((p) => p !== author);
+    const count = eligible.filter((p) => votes && votes[p]).length;
+    return { count, eligible: eligible.length, made: eligible.length > 0 && count * 2 >= eligible.length };
+  }
+
+  const api = { ENGINE_VER, MIN_PLAYERS, MAX_PLAYERS, ROUNDS, LIMIT, KINDS, lcg, revealOrder, badMeta, versions, replay, standings, hallStatus };
+  if (isNode) module.exports = api;
+  else root.YEN = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* 面白い事をyeah: Firebase ルール・記録の読み書き・進行の当番（仕様 docs/01_spec.md §3〜§4）
+ * 進行の計算は engine.js、お題のくじは odai.js、通信の部品は famnet.js。ブラウザでは window.GAME、Node では module.exports。 */
+(function (root) {
+  'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+  const F = isNode ? require('./famnet.js') : root.FAMNET;
+  const E = isNode ? require('./engine.js') : root.YEN;
+  const O = isNode ? require('./odai.js') : root.YOD;
+  const ID = 'yeah'; // Firebase 上の置き場所 {家族キー}/yeah （台帳 games.json の id と同じ）
+  const MODES = ['normal', 'koto', 'mix'];
+  const MAX_GUESTS = 10, MAX_CUSTOM = 40;
+
+  /** Firebase ルール（{家族キー}/yeah の部分）。共通の道具（ゲーム仕様書/tools/make_rules.cjs）が全ゲーム分にまとめる */
   function rules(fk) {
     const base = fk + '/' + ID;
+    const cur = "root.child('" + base + "/current').val() === $tid";
+    const open = "!root.child('" + base + "/tables/' + $tid + '/after').exists()";
+    const once = (extra) => '!data.exists() && ' + cur + ' && ' + open + (extra ? ' && ' + extra : '');
+    const tNow = "newData.child('t').val() === now";
+    const str = (p, max) => "newData.child('" + p + "').isString() && newData.child('" + p + "').val().length <= " + max;
+    const optStr = (p, max) => "(!newData.child('" + p + "').exists() || (" + str(p, max) + '))';
+    const enumOf = (p, vals) => '(' + vals.map((v) => "newData.child('" + p + "').val() === " + JSON.stringify(v)).join(' || ') + ')';
+    const rOk = "($r === '0' || $r === '1')";
+    const vOk = '$v.matches(/^v[0-9]{1,2}$/)';
     return {
-      presence: {
-        $pid: {
-          '.write': true,
-          '.validate': "newData.hasChildren(['name','lastSeen']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('lastSeen').isNumber() && (!newData.child('icon').exists() || (newData.child('icon').isString() && newData.child('icon').val().length <= 20))",
-        },
+      presence: { $pid: { '.write': true, '.validate': "newData.hasChildren(['name','lastSeen']) && " + str('name', 12) + " && newData.child('lastSeen').isNumber() && " + optStr('icon', 20) } },
+      settings: {
+        '.write': true,
+        '.validate': "newData.hasChildren(['mode','family']) && " + enumOf('mode', MODES) + " && newData.child('family').isBoolean()",
+        mode: { '.validate': true }, family: { '.validate': true },
+        guests: { $i: { '.validate': "newData.isString() && newData.val().length <= 24 && $i.matches(/^[0-9]$/)" } },
+        $other: { '.validate': false },
       },
-      settings: { '.write': true },
       current: {
         '.write': '!data.exists() || !newData.exists()',
         '.validate': "newData.isString() && root.child('" + base + "/tables/' + newData.val() + '/meta').exists()",
       },
+      // 家族が追加したお題（作る・消すだけ。上書き不可）
+      custom: {
+        $id: {
+          '.write': '!data.exists() || !newData.exists()',
+          '.validate': "$id.matches(/^[a-z0-9]{4,30}$/) && newData.hasChildren(['text','by','name','t']) && " + str('text', 80) + " && newData.child('text').val().length >= 1 && " + str('by', 40) + ' && ' + str('name', 24) + ' && ' + tNow,
+        },
+      },
+      // 殿堂（作るのは current のゲームの分だけ。消すのは自由）
+      hall: {
+        $key: {
+          '.write': '!data.exists() || !newData.exists()',
+          '.validate': "$key.matches(/^[A-Za-z0-9_-]{4,80}$/) && newData.hasChildren(['tid','r','odai','answer','name','by','zabuton','votes','t']) && root.child('" + base + "/current').val() === newData.child('tid').val() && " +
+            str('tid', 40) + ' && ' + enumOf('r', [0, 1]) + ' && ' + str('odai', 200) + ' && ' + str('answer', 80) + ' && ' + str('name', 24) + ' && ' + str('by', 40) +
+            " && newData.child('zabuton').isNumber() && newData.child('votes').isNumber() && " + optStr('original', 60) + ' && ' + optStr('meaning', 200) + ' && ' + tNow,
+        },
+      },
       tables: {
         $tid: {
-          '.write': '!newData.exists()',
-          meta: { '.write': '!data.exists()', '.validate': "newData.hasChildren(['players','createdAt']) && newData.child('createdAt').val() === now" },
+          '.write': '!newData.exists()', // テーブルごと消す（中止・片付け）だけ
+          meta: {
+            '.write': '!data.exists()',
+            '.validate': "newData.hasChildren(['players','names','host','mode','parents','rounds','ver','createdAt']) && newData.child('players/2').exists() && !newData.child('players/" + E.MAX_PLAYERS + "').exists() && newData.child('host').isString() && " + enumOf('mode', MODES) + " && newData.child('rounds/1').exists() && newData.child('parents/1').exists() && newData.child('ver').isNumber() && newData.child('createdAt').val() === now",
+          },
+          join: { $pid: { '.write': once(), '.validate': "newData.hasChildren(['name','t']) && " + str('name', 24) + ' && ' + optStr('icon', 20) + ' && ' + tNow } },
+          answers: {
+            $r: {
+              $pid: {
+                $v: {
+                  '.write': once(rOk + ' && ' + vOk),
+                  '.validate': "newData.hasChildren(['a','t']) && " + tNow + " && newData.child('a/0').isString() && newData.child('a/0').val().length <= 40 && (!newData.child('a/1').exists() || (newData.child('a/1').isString() && newData.child('a/1').val().length <= 40)) && !newData.child('a/2').exists()",
+                },
+              },
+            },
+          },
+          votes: { $r: { $pid: { '.write': once(rOk), '.validate': "newData.hasChildren(['first','t']) && " + str('first', 40) + ' && ' + optStr('second', 40) + ' && ' + tNow } } },
+          quiz: { $pid: { $v: { '.write': once(vOk), '.validate': "newData.hasChildren(['c','t']) && " + enumOf('c', [0, 1, 2, 3]) + ' && ' + tNow } } },
+          stamps: { $r: { $author: { $pid: { '.write': once(rOk), '.validate': "newData.hasChildren(['s','t']) && " + enumOf('s', [0, 1, 2, 3]) + ' && ' + tNow } } } },
+          // 殿堂入り！（本人以外・1回）と、殿堂に書いた印。after のあとも current のあいだは書ける
+          hallVotes: { $r: { $author: { $pid: { '.write': '!data.exists() && ' + cur + ' && ' + rOk + ' && $pid !== $author', '.validate': "newData.hasChildren(['t']) && " + tNow } } } },
+          hallMade: { $r: { $author: { '.write': '!data.exists() && ' + cur + ' && ' + rOk, '.validate': "newData.hasChildren(['t']) && " + tNow } } },
+          log: {
+            $i: {
+              '.write': once('$i.matches(/^a[0-9]+$/)'),
+              '.validate': "newData.hasChildren(['p','k','f','t']) && " + tNow + ' && ' + str('p', 40) + ' && ' + enumOf('k', E.KINDS) + ' && ' + str('f', 20),
+            },
+          },
+          after: {
+            '.write': '!data.exists() && ' + cur,
+            '.validate': "newData.hasChildren(['k','by','t']) && " + tNow + ' && ' + enumOf('k', ['lobby', 'again']) + " && newData.child('by').isString()",
+          },
           $other: { '.validate': false },
         },
       },
@@ -230,7 +1530,163 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 20px; 
     };
   }
 
-  const api = { ID, rules };
+  // ---- 木を読む ----
+  const arr = (v) => F.asArray(v);
+  /** DB の tables/{tid} を整える（RTDB は配列を {0:…} で返すことがあるので、どちらでも読めるようにする）。meta が無ければ null */
+  function parseTable(tid, raw) {
+    if (!raw || !raw.meta) return null;
+    const m = raw.meta;
+    const meta = {
+      players: arr(m.players), names: m.names || {}, icons: m.icons || {}, host: m.host, mode: m.mode,
+      parents: arr(m.parents), rounds: arr(m.rounds).map((r) => Object.assign({}, r, { parts: arr(r && r.parts) })),
+      ver: m.ver, createdAt: m.createdAt,
+    };
+    if (m.quiz) meta.quiz = Object.assign({}, m.quiz, { choices: arr(m.quiz.choices) });
+    const byRound = (o) => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) if (/^[01]$/.test(k) && o[k]) out[Number(k)] = o[k]; return out; };
+    return {
+      id: tid, meta, log: F.seq(raw.log, 'a'), join: raw.join || {}, answers: byRound(raw.answers), votes: byRound(raw.votes), quiz: raw.quiz || {},
+      stamps: byRound(raw.stamps), hallVotes: byRound(raw.hallVotes), hallMade: byRound(raw.hallMade), after: raw.after || null,
+    };
+  }
+  /** 木から今のテーブルと状態。table が null なら待合室 */
+  function derive(tree) {
+    const tid = tree && tree.current;
+    const table = tid && tree.tables ? parseTable(tid, tree.tables[tid]) : null;
+    if (!table) return { table: null, st: null, verMismatch: false };
+    if (table.meta.ver !== E.ENGINE_VER) return { table, st: null, verMismatch: true };
+    return { table, st: E.replay(table.meta, table), verMismatch: false };
+  }
+  function cleanSettings(s) {
+    s = s || {};
+    const guests = arr(s.guests).filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().slice(0, 12)).slice(0, MAX_GUESTS);
+    return { mode: MODES.includes(s.mode) ? s.mode : 'normal', family: s.family !== false, guests };
+  }
+  /** お題に入る家族の名前（既定の5つ＋ゲスト） */
+  const familyNames = (settings) => O.FAMILY_DEFAULT.concat(cleanSettings(settings).guests);
+  /** 殿堂に残す1件 */
+  function hallEntry(D, table, st, r, author) {
+    const round = table.meta.rounds[r], res = st.rounds[r];
+    const hv = (table.hallVotes[r] && table.hallVotes[r][author]) || {};
+    const e = {
+      tid: table.id, r, odai: round.kind === 'koto' ? round.parts.map((p) => p.s).join('') : round.text,
+      answer: O.answerText(round, res.answers[author]).slice(0, 40), name: String(st.names[author] || '').slice(0, 12), by: author,
+      zabuton: res.zab[author] || 0, votes: E.hallStatus(st, r, author, hv).count, t: F.SERVER_TIME,
+    };
+    if (round.kind === 'koto' && D) { const it = D.kotowaza.items[round.koto]; e.original = it.original; e.meaning = it.meaning; }
+    return e;
+  }
+
+  // ---- 書く（拒否＝他の人が先に書いた → false） ----
+  const tryPut = async (db, path, v) => { try { await db.put(path, v); return true; } catch (e) { return F.ignoreDenied(e); } };
+  const Actions = {
+    presence(db, pid, name, icon) {
+      const v = { name: String(name).slice(0, 12), lastSeen: F.SERVER_TIME };
+      if (icon) v.icon = String(icon).slice(0, 20);
+      return db.put('presence/' + pid, v);
+    },
+    /** 設定を変えた項目だけ書く（無ければ全体） */
+    patchSettings(db, raw, patch) {
+      const merged = cleanSettings(Object.assign({}, raw, patch));
+      if (!raw || raw.mode == null || raw.family == null) return db.put('settings', merged);
+      const only = {}; for (const k of Object.keys(patch)) only[k] = merged[k];
+      return db.patch('settings', only);
+    },
+    /**
+     * はじめる。online: 参加者 [{pid,name,icon}]。D: お題データ。rnd: 乱数。now: サーバー時刻（片付けの基準）
+     * 戻り値: tid（自分が始めた）/ false（先に始められた）
+     */
+    async start(db, tree, online, pid, D, rnd, now) {
+      const n = online.length;
+      if (n < E.MIN_PLAYERS || n > E.MAX_PLAYERS) throw new Error(E.MIN_PLAYERS + '〜' + E.MAX_PLAYERS + '人で遊べます（いま' + n + '人）');
+      const cur = tree && tree.current;
+      for (const [old, tv] of Object.entries((tree && tree.tables) || {})) {
+        const made = tv && tv.meta && typeof tv.meta.createdAt === 'number' ? tv.meta.createdAt : 0;
+        if (old !== cur && (now == null || made < now - 60000)) await db.remove('tables/' + old).catch(F.ignoreDenied);
+      }
+      const st = cleanSettings(tree && tree.settings);
+      const customs = Object.values((tree && tree.custom) || {}).filter((c) => c && typeof c.text === 'string');
+      const rounds = O.drawRounds(D, st.mode, { family: st.family, names: familyNames(st), customs }, rnd);
+      const players = online.map((p) => p.pid);
+      const host = Math.max(0, players.indexOf(pid));
+      let p2 = Math.floor(rnd() * (n - 1)); if (p2 >= host) p2++;
+      const kotos = rounds.filter((r) => r.kind === 'koto').map((r) => r.koto);
+      const names = {}, icons = {};
+      for (const p of online) { names[p.pid] = p.name; if (p.icon) icons[p.pid] = p.icon; }
+      const meta = { players, names, icons, host: pid, mode: st.mode, parents: [host, p2], rounds, ver: E.ENGINE_VER, createdAt: F.SERVER_TIME };
+      if (kotos.length) meta.quiz = O.drawQuiz(D, kotos, rnd);
+      const tid = F.newId();
+      await db.put('tables/' + tid + '/meta', meta);
+      let ok = false;
+      try { await db.put('current', tid); ok = true; } catch (e) { F.ignoreDenied(e); }
+      if (!ok) {
+        try {
+          const c2 = await db.get('current');
+          if (c2 && c2 !== tid && !(await db.get('tables/' + c2 + '/meta'))) { await db.remove('current'); await db.put('current', tid); ok = true; }
+        } catch (e) { F.ignoreDenied(e); }
+      }
+      if (!ok) { await db.remove('tables/' + tid).catch(F.ignoreDenied); return false; }
+      return tid;
+    },
+    join: (db, tid, pid, name, icon) => tryPut(db, 'tables/' + tid + '/join/' + pid, Object.assign({ name: String(name).slice(0, 12), t: F.SERVER_TIME }, icon ? { icon: String(icon).slice(0, 20) } : {})),
+    /** 回答（版 n に）。書き直しは n+1 */
+    answer: (db, tid, r, pid, n, a) => tryPut(db, 'tables/' + tid + '/answers/' + r + '/' + pid + '/v' + n, { a, t: F.SERVER_TIME }),
+    vote: (db, tid, r, pid, first, second) => tryPut(db, 'tables/' + tid + '/votes/' + r + '/' + pid, Object.assign({ first, t: F.SERVER_TIME }, second ? { second } : {})),
+    quiz: (db, tid, pid, n, c) => tryPut(db, 'tables/' + tid + '/quiz/' + pid + '/v' + n, { c, t: F.SERVER_TIME }),
+    stamp: (db, tid, r, author, pid, s) => tryPut(db, 'tables/' + tid + '/stamps/' + r + '/' + author + '/' + pid, { s, t: F.SERVER_TIME }),
+    hallVote: (db, tid, r, author, pid) => tryPut(db, 'tables/' + tid + '/hallVotes/' + r + '/' + author + '/' + pid, { t: F.SERVER_TIME }),
+    /** 殿堂に書く（hall → hallMade の順。hall が先にあれば拒否されるが、印は書く） */
+    async writeHall(db, tid, r, author, entry) {
+      const a = await tryPut(db, 'hall/' + tid + '_' + r + '_' + author, entry);
+      const b = await tryPut(db, 'tables/' + tid + '/hallMade/' + r + '/' + author, { t: F.SERVER_TIME });
+      return a || b;
+    },
+    removeHall: (db, key) => db.remove('hall/' + key),
+    addCustom: (db, text, pid, name) => db.put('custom/' + F.newId(), { text: String(text).trim().slice(0, MAX_CUSTOM), by: pid, name: String(name).slice(0, 12), t: F.SERVER_TIME }),
+    removeCustom: (db, id) => db.remove('custom/' + id),
+    /** 記録（next・to）を i 番に書く */
+    act: (db, tid, i, a) => tryPut(db, 'tables/' + tid + '/log/a' + i, { p: a.p, k: a.k, f: a.f, t: F.SERVER_TIME }),
+    /** 最終結果のあと: k='lobby'／'again'。先に after を書けた1人だけが実行（演技派と同じ） */
+    async after(db, tree, tid, k, pid, online, D, rnd, now) {
+      if (!(await tryPut(db, 'tables/' + tid + '/after', { k, by: pid, t: F.SERVER_TIME }))) return false;
+      if ((await db.get('current')) === tid) await db.remove('current');
+      if (k === 'lobby') return 'lobby';
+      return Actions.start(db, Object.assign({}, tree, { current: null }), online, pid, D, rnd, now);
+    },
+    async cleanup(db, tid) {
+      if ((await db.get('current')) !== tid) return false;
+      await db.remove('current').catch(F.ignoreDenied);
+      return true;
+    },
+    async abort(db, tid) {
+      if ((await db.get('current')) !== tid) return false;
+      await db.remove('current').catch(F.ignoreDenied);
+      await db.remove('tables/' + tid).catch(F.ignoreDenied);
+      return true;
+    },
+  };
+
+  /**
+   * この端末が今書くべき進行の記録（誰が書いてもよい）。now はサーバー時刻
+   * { kind:'to', i, f, deadline } / { kind:'hall', r, author } / { kind:'cleanup' } / null
+   */
+  const TO_GRACE = 1500, AFTER_STALL = 8000;
+  function duty(tree, table, st, now) {
+    if (!table || !st || st.stopped) return null;
+    if (table.after) return typeof table.after.t === 'number' && now >= table.after.t + AFTER_STALL ? { kind: 'cleanup' } : null;
+    // 時間切れを先に（殿堂の書き込みがうまくいかなくても、進行は止めない）
+    if (st.deadline != null && now >= st.deadline + TO_GRACE) return { kind: 'to', i: table.log.length, f: st.mark, deadline: st.deadline };
+    // 殿堂の条件を満たしたのに、まだ書かれていない回答
+    for (let r = 0; r < st.rounds.length; r++) {
+      const res = st.rounds[r]; if (!res) continue;
+      for (const author of res.order) {
+        if (table.hallMade[r] && table.hallMade[r][author]) continue;
+        if (E.hallStatus(st, r, author, (table.hallVotes[r] || {})[author]).made) return { kind: 'hall', r, author };
+      }
+    }
+    return null;
+  }
+
+  const api = { ID, MODES, MAX_GUESTS, MAX_CUSTOM, TO_GRACE, AFTER_STALL, rules, parseTable, derive, cleanSettings, familyNames, hallEntry, Actions, duty };
   if (isNode) module.exports = api;
   else root.GAME = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
