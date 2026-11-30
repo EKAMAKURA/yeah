@@ -1,0 +1,1508 @@
+{
+ "version": 3,
+ "note": "{N}=文字数、{X}=〇〇に入る言葉、{A}=前半の言葉。slots は {X} を引く words のキー。ijin と家族の名前は hito として扱う。{A} は fits に {X} の種類が含まれる言葉だけを使う。",
+ "shibari": {
+  "nMin": 3,
+  "nMax": 7,
+  "templates": [
+   "{N}文字の一番弱そうなものは？",
+   "{N}文字の一番強そうなものは？",
+   "{N}文字の、もらって困るプレゼントは？",
+   "{N}文字の、冷蔵庫に入っていたら嫌なものは？",
+   "{N}文字の、言われたらうれしい言葉は？",
+   "{N}文字の、寝る前に言われたくない言葉は？",
+   "{N}文字の、校長先生のあだ名は？",
+   "{N}文字の、新しい妖怪の名前は？",
+   "{N}文字の、遠足に持っていってはいけないものは？",
+   "{N}文字の、無人島に一つだけ持っていくものは？",
+   "{N}文字の、絶対に流行らない遊びは？",
+   "{N}文字の、宇宙人の最初のひとことは？",
+   "{N}文字の、新しいおにぎりの具は？",
+   "{N}文字の、犬が本当は思っていることは？",
+   "{N}文字の、魔王の弱点は？",
+   "{N}文字の、世界一くだらない悩みは？",
+   "{N}文字の、新しい祝日の名前は？",
+   "{N}文字の、ランドセルに入っていたら怒られるものは？",
+   "{N}文字の、サンタが落としていったものは？",
+   "{N}文字の、最強の言い訳は？"
+  ]
+ },
+ "templates": [
+  {
+   "type": "穴うめ型",
+   "text": "こんな{X}は嫌だ。",
+   "slots": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "type": "穴うめ型",
+   "text": "こんな{X}は最高だ。",
+   "slots": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "type": "穴うめ型",
+   "text": "100年後の{X}、どうなってる？",
+   "slots": [
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "type": "穴うめ型",
+   "text": "{X}のキャッチコピーを考えて。",
+   "slots": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "type": "穴うめ型",
+   "text": "{X}の意外な弱点は？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "穴うめ型",
+   "text": "{X}が実は隠していることは？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "穴うめ型",
+   "text": "{X}のカバンに入っていたものは？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "穴うめ型",
+   "text": "{X}にあったらびっくりするものは？",
+   "slots": [
+    "basho"
+   ]
+  },
+  {
+   "type": "穴うめ型",
+   "text": "{X}でやってはいけないことは？",
+   "slots": [
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "type": "ひとこと型",
+   "text": "{X}が絶対に言わないひとことは？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "ひとこと型",
+   "text": "{X}が寝言で言ったひとことは？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "ひとこと型",
+   "text": "{X}の口ぐせは？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "ひとこと型",
+   "text": "{X}が初対面で言って、場が凍ったひとことは？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "ひとこと型",
+   "text": "{X}からの留守番電話。何て入っていた？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "ひとこと型",
+   "text": "{X}が一番大事にしている言葉は？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "ルール型",
+   "text": "{X}の新しいルールは？",
+   "slots": [
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "type": "ルール型",
+   "text": "{X}の入口に貼ってあった注意書きは？",
+   "slots": [
+    "basho"
+   ]
+  },
+  {
+   "type": "ルール型",
+   "text": "{X}の持ち物リストに書いてあった謎のものは？",
+   "slots": [
+    "gyoji"
+   ]
+  },
+  {
+   "type": "ルール型",
+   "text": "{X}で一番えらい人の条件は？",
+   "slots": [
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "type": "ルール型",
+   "text": "{X}が中止になった。理由は？",
+   "slots": [
+    "gyoji"
+   ]
+  },
+  {
+   "type": "名前型",
+   "text": "弱そうな{X}の名前は？",
+   "slots": [
+    "namae"
+   ]
+  },
+  {
+   "type": "名前型",
+   "text": "強そうな{X}の名前は？",
+   "slots": [
+    "namae"
+   ]
+  },
+  {
+   "type": "名前型",
+   "text": "絶対に流行らない{X}の名前は？",
+   "slots": [
+    "namae"
+   ]
+  },
+  {
+   "type": "名前型",
+   "text": "かわいすぎる{X}の名前は？",
+   "slots": [
+    "namae"
+   ]
+  },
+  {
+   "type": "名前型",
+   "text": "おじいちゃんがつけた{X}の名前は？",
+   "slots": [
+    "namae"
+   ]
+  },
+  {
+   "type": "言いかえ型",
+   "text": "「{X}」を今どきの言い方にすると？",
+   "slots": [
+    "iikae"
+   ]
+  },
+  {
+   "type": "言いかえ型",
+   "text": "「{X}」をかっこよく言うと？",
+   "slots": [
+    "iikae"
+   ]
+  },
+  {
+   "type": "言いかえ型",
+   "text": "「{X}」を殿様っぽく言うと？",
+   "slots": [
+    "iikae"
+   ]
+  },
+  {
+   "type": "言いかえ型",
+   "text": "「{X}」を世界一大げさに言うと？",
+   "slots": [
+    "iikae"
+   ]
+  },
+  {
+   "type": "理由型",
+   "text": "{X}がめちゃくちゃ怒られた。なぜ？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "理由型",
+   "text": "{X}が泣いている。なぜ？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "理由型",
+   "text": "{X}がニュースになった。なぜ？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "理由型",
+   "text": "{X}が急に走り出した。なぜ？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "理由型",
+   "text": "{X}が表彰された。なぜ？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "理由型",
+   "text": "{X}が遅刻した。言い訳は？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "どんなの型",
+   "text": "{A}{X}、どんなの？",
+   "slots": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "type": "どんなの型",
+   "text": "{A}{X}が最初にやることは？",
+   "slots": [
+    "hito"
+   ]
+  },
+  {
+   "type": "どんなの型",
+   "text": "{A}{X}の、お知らせの一行目は？",
+   "slots": [
+    "basho",
+    "gyoji"
+   ]
+  }
+ ],
+ "words": {
+  "hito": [
+   "先生",
+   "校長先生",
+   "転校生",
+   "給食当番",
+   "おじいちゃん",
+   "おばあちゃん",
+   "赤ちゃん",
+   "サンタクロース",
+   "忍者",
+   "侍",
+   "殿様",
+   "お姫様",
+   "勇者",
+   "魔王",
+   "魔法使い",
+   "海賊",
+   "桃太郎",
+   "鬼",
+   "河童",
+   "幽霊",
+   "ゾンビ",
+   "天使",
+   "神様",
+   "宇宙人",
+   "ロボット",
+   "AI",
+   "社長",
+   "総理大臣",
+   "警察官",
+   "お医者さん",
+   "歯医者さん",
+   "美容師",
+   "コンビニの店員",
+   "タクシーの運転手",
+   "宿屋の主人",
+   "探偵",
+   "泥棒",
+   "アイドル",
+   "動画配信者",
+   "力士",
+   "審判",
+   "犬",
+   "猫",
+   "ゴリラ",
+   "ペンギン"
+  ],
+  "ijin": [
+   "織田信長",
+   "豊臣秀吉",
+   "徳川家康",
+   "聖徳太子",
+   "卑弥呼",
+   "紫式部",
+   "源義経",
+   "宮本武蔵",
+   "伊能忠敬",
+   "坂本龍馬",
+   "西郷隆盛",
+   "福沢諭吉",
+   "野口英世",
+   "ペリー",
+   "ナポレオン",
+   "クレオパトラ",
+   "ガリレオ",
+   "ベートーベン",
+   "エジソン",
+   "アインシュタイン"
+  ],
+  "basho": [
+   "学校",
+   "教室",
+   "保健室",
+   "職員室",
+   "塾",
+   "回転ずし",
+   "コンビニ",
+   "スーパー",
+   "ラーメン屋",
+   "病院",
+   "床屋",
+   "遊園地",
+   "お化け屋敷",
+   "動物園",
+   "水族館",
+   "温泉",
+   "銭湯",
+   "図書館",
+   "映画館",
+   "駅",
+   "空港",
+   "新幹線",
+   "エレベーター",
+   "公園",
+   "プール",
+   "キャンプ場",
+   "無人島",
+   "宇宙ステーション",
+   "お城",
+   "竜宮城",
+   "天国",
+   "地獄"
+  ],
+  "gyoji": [
+   "運動会",
+   "遠足",
+   "修学旅行",
+   "授業参観",
+   "入学式",
+   "卒業式",
+   "席替え",
+   "給食",
+   "掃除の時間",
+   "避難訓練",
+   "夏休み",
+   "お正月",
+   "節分",
+   "お花見",
+   "ハロウィン",
+   "クリスマス",
+   "誕生日会",
+   "結婚式",
+   "家族旅行",
+   "大掃除",
+   "お留守番",
+   "家族会議"
+  ],
+  "namae": [
+   "必殺技",
+   "戦隊ヒーロー",
+   "怪獣",
+   "妖怪",
+   "忍術",
+   "魔法の呪文",
+   "伝説の剣",
+   "ロボット",
+   "ゆるキャラ",
+   "ペット",
+   "お菓子",
+   "ラーメン屋",
+   "温泉",
+   "新幹線",
+   "台風",
+   "星",
+   "村",
+   "バンド",
+   "しこ名",
+   "薬",
+   "スポーツ"
+  ],
+  "iikae": [
+   "いただきます",
+   "ごちそうさま",
+   "おはよう",
+   "ありがとう",
+   "ごめんなさい",
+   "おやすみ",
+   "宿題",
+   "早起き",
+   "二度寝",
+   "寝坊",
+   "月曜日",
+   "夏休み",
+   "おこづかい",
+   "反抗期",
+   "筋肉痛",
+   "親孝行",
+   "年賀状",
+   "鬼ごっこ",
+   "立ち入り禁止",
+   "一生のお願い"
+  ]
+ },
+ "front": [
+  {
+   "text": "心配性の",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "声が小さすぎる",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "涙もろい",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "寝不足の",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "方向音痴の",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "人見知りの",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "自信満々の",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "正直すぎる",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "忘れっぽい",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "筋肉ムキムキの",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "反抗期の",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "絶対に怒らない",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "ずっと謝っている",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "妙に礼儀正しい",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "目立ちたがりの",
+   "fits": [
+    "hito"
+   ]
+  },
+  {
+   "text": "おばあちゃんが経営する",
+   "fits": [
+    "basho"
+   ]
+  },
+  {
+   "text": "予算がない",
+   "fits": [
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "ルールが多すぎる",
+   "fits": [
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "手作り感がすごい",
+   "fits": [
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "5歳児が考えた",
+   "fits": [
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "やる気のない",
+   "fits": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "優しすぎる",
+   "fits": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "せっかちな",
+   "fits": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "ケチな",
+   "fits": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "最新型の",
+   "fits": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "昭和っぽい",
+   "fits": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "平和主義の",
+   "fits": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "世界一ゆるい",
+   "fits": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "省エネの",
+   "fits": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  },
+  {
+   "text": "時代を先取りしすぎた",
+   "fits": [
+    "hito",
+    "basho",
+    "gyoji"
+   ]
+  }
+ ],
+ "exclude": [],
+ "kotowaza": {
+  "note": "ことわざモード用。text の {X} が穴。blanks は穴の数（2のときは入力欄も2つ）。reading は読みがな。similar が同じ言葉どうしは意味が近いので、意味当てクイズの選択肢に一緒に出さない。",
+  "prompt": "意味はそのままで、現代版を作ろう。",
+  "maxLenPerBlank": 10,
+  "items": [
+   {
+    "kind": "kotowaza",
+    "original": "石の上にも三年",
+    "reading": "いしのうえにもさんねん",
+    "text": "{X}の上にも三年",
+    "blanks": 1,
+    "meaning": "つらくても辛抱強く続ければ、やがて報われる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "猫に小判",
+    "reading": "ねこにこばん",
+    "text": "{X}に小判",
+    "blanks": 1,
+    "meaning": "価値の分からない人に貴重な物をあげても、むだになる",
+    "similar": "a"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "花より団子",
+    "reading": "はなよりだんご",
+    "text": "花より{X}",
+    "blanks": 1,
+    "meaning": "見て楽しむ物より、実際に役立つ物のほうがよい"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "犬も歩けば棒に当たる",
+    "reading": "いぬもあるけばぼうにあたる",
+    "text": "犬も歩けば{X}に当たる",
+    "blanks": 1,
+    "meaning": "動き回ると、思いがけない災難や幸運に出会う"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "急がば回れ",
+    "reading": "いそがばまわれ",
+    "text": "急がば{X}",
+    "blanks": 1,
+    "meaning": "急ぐときほど、遠回りでも安全な道を行くほうが早い",
+    "similar": "d"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "鬼に金棒",
+    "reading": "おににかなぼう",
+    "text": "{X}に金棒",
+    "blanks": 1,
+    "meaning": "強い者が、さらに強くなる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "塵も積もれば山となる",
+    "reading": "ちりもつもればやまとなる",
+    "text": "{X}も積もれば山となる",
+    "blanks": 1,
+    "meaning": "小さなことでも、積み重ねれば大きなものになる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "二階から目薬",
+    "reading": "にかいからめぐすり",
+    "text": "二階から{X}",
+    "blanks": 1,
+    "meaning": "回りくどくて、効き目がない",
+    "similar": "c"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "猿も木から落ちる",
+    "reading": "さるもきからおちる",
+    "text": "{X}も{X}から落ちる",
+    "blanks": 2,
+    "meaning": "名人でも、失敗することがある",
+    "similar": "b"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "棚からぼたもち",
+    "reading": "たなからぼたもち",
+    "text": "棚から{X}",
+    "blanks": 1,
+    "meaning": "何もしないのに、思いがけない幸運がやってくる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "泣きっ面に蜂",
+    "reading": "なきっつらにはち",
+    "text": "泣きっ面に{X}",
+    "blanks": 1,
+    "meaning": "悪いことの上に、さらに悪いことが重なる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "馬の耳に念仏",
+    "reading": "うまのみみにねんぶつ",
+    "text": "{X}の耳に念仏",
+    "blanks": 1,
+    "meaning": "いくら言い聞かせても、まったく効き目がない",
+    "similar": "c"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "豚に真珠",
+    "reading": "ぶたにしんじゅ",
+    "text": "{X}に真珠",
+    "blanks": 1,
+    "meaning": "価値の分からない者に、貴重な物は役に立たない",
+    "similar": "a"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "月とすっぽん",
+    "reading": "つきとすっぽん",
+    "text": "月と{X}",
+    "blanks": 1,
+    "meaning": "比べものにならないほど、違いが大きい"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "石橋をたたいて渡る",
+    "reading": "いしばしをたたいてわたる",
+    "text": "{X}をたたいて渡る",
+    "blanks": 1,
+    "meaning": "用心の上にも用心を重ねる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "灯台下暗し",
+    "reading": "とうだいもとくらし",
+    "text": "{X}下暗し",
+    "blanks": 1,
+    "meaning": "身近なことほど、かえって気づきにくい"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "のれんに腕押し",
+    "reading": "のれんにうでおし",
+    "text": "のれんに{X}",
+    "blanks": 1,
+    "meaning": "手ごたえがなく、張り合いがない",
+    "similar": "c"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "笑う門には福来る",
+    "reading": "わらうかどにはふくきたる",
+    "text": "笑う門には{X}来る",
+    "blanks": 1,
+    "meaning": "いつも笑っている家には、幸せがやってくる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "三人寄れば文殊の知恵",
+    "reading": "さんにんよればもんじゅのちえ",
+    "text": "三人寄れば{X}",
+    "blanks": 1,
+    "meaning": "平凡な人でも、三人で相談すればよい考えが出る"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "百聞は一見にしかず",
+    "reading": "ひゃくぶんはいっけんにしかず",
+    "text": "百聞は{X}にしかず",
+    "blanks": 1,
+    "meaning": "何度も聞くより、一度自分の目で見るほうが確かだ"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "早起きは三文の徳",
+    "reading": "はやおきはさんもんのとく",
+    "text": "早起きは{X}の徳",
+    "blanks": 1,
+    "meaning": "早起きをすると、何かよいことがある"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "善は急げ",
+    "reading": "ぜんはいそげ",
+    "text": "{X}は急げ",
+    "blanks": 1,
+    "meaning": "よいと思ったことは、すぐに実行するのがよい"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "能ある鷹は爪を隠す",
+    "reading": "のうあるたかはつめをかくす",
+    "text": "能ある{X}は{X}を隠す",
+    "blanks": 2,
+    "meaning": "本当に力のある人は、それを見せびらかさない"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "時は金なり",
+    "reading": "ときはかねなり",
+    "text": "時は{X}なり",
+    "blanks": 1,
+    "meaning": "時間はお金と同じくらい大切だ"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "知らぬが仏",
+    "reading": "しらぬがほとけ",
+    "text": "知らぬが{X}",
+    "blanks": 1,
+    "meaning": "知らなければ、腹も立たず平気でいられる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "雨降って地固まる",
+    "reading": "あめふってじかたまる",
+    "text": "{X}降って地固まる",
+    "blanks": 1,
+    "meaning": "もめごとの後は、かえって前よりよい状態になる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "出る杭は打たれる",
+    "reading": "でるくいはうたれる",
+    "text": "出る{X}は打たれる",
+    "blanks": 1,
+    "meaning": "目立つ人は、人からにくまれたり、じゃまされたりしやすい"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "好きこそ物の上手なれ",
+    "reading": "すきこそもののじょうずなれ",
+    "text": "好きこそ{X}の上手なれ",
+    "blanks": 1,
+    "meaning": "好きなことは熱心にやるので、上達が早い"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "類は友を呼ぶ",
+    "reading": "るいはともをよぶ",
+    "text": "{X}は友を呼ぶ",
+    "blanks": 1,
+    "meaning": "似た者どうしは、自然に集まる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "仏の顔も三度まで",
+    "reading": "ほとけのかおもさんどまで",
+    "text": "{X}の顔も三度まで",
+    "blanks": 1,
+    "meaning": "どんなにおだやかな人でも、何度もひどいことをされれば怒る"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "七転び八起き",
+    "reading": "ななころびやおき",
+    "text": "七転び{X}",
+    "blanks": 1,
+    "meaning": "何度失敗しても、あきらめずに立ち上がる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "腐っても鯛",
+    "reading": "くさってもたい",
+    "text": "腐っても{X}",
+    "blanks": 1,
+    "meaning": "本当によい物は、少し悪くなっても値打ちがある"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "弘法にも筆の誤り",
+    "reading": "こうぼうにもふでのあやまり",
+    "text": "{X}にも筆の誤り",
+    "blanks": 1,
+    "meaning": "どんな名人でも、ときには失敗する",
+    "similar": "b"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "井の中の蛙大海を知らず",
+    "reading": "いのなかのかわずたいかいをしらず",
+    "text": "{X}の中の蛙大海を知らず",
+    "blanks": 1,
+    "meaning": "せまい世界しか知らず、広い世界があることを知らない"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "論より証拠",
+    "reading": "ろんよりしょうこ",
+    "text": "論より{X}",
+    "blanks": 1,
+    "meaning": "あれこれ言い合うより、証拠を見せるほうがはっきりする"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "果報は寝て待て",
+    "reading": "かほうはねてまて",
+    "text": "{X}は寝て待て",
+    "blanks": 1,
+    "meaning": "幸運はあせらず、気長に待つのがよい"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "かわいい子には旅をさせよ",
+    "reading": "かわいいこにはたびをさせよ",
+    "text": "かわいい子には{X}をさせよ",
+    "blanks": 1,
+    "meaning": "子どもがかわいいなら、甘やかさずに苦労を経験させるのがよい"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "口は災いの元",
+    "reading": "くちはわざわいのもと",
+    "text": "{X}は災いの元",
+    "blanks": 1,
+    "meaning": "うっかり言ったことが、災難を招くことがある"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "後悔先に立たず",
+    "reading": "こうかいさきにたたず",
+    "text": "{X}先に立たず",
+    "blanks": 1,
+    "meaning": "終わってから悔やんでも、取り返しがつかない"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "転ばぬ先の杖",
+    "reading": "ころばぬさきのつえ",
+    "text": "転ばぬ先の{X}",
+    "blanks": 1,
+    "meaning": "失敗しないように、前もって用意しておく"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "失敗は成功のもと",
+    "reading": "しっぱいはせいこうのもと",
+    "text": "{X}は成功のもと",
+    "blanks": 1,
+    "meaning": "失敗しても、その原因を直せば成功に近づく"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "住めば都",
+    "reading": "すめばみやこ",
+    "text": "住めば{X}",
+    "blanks": 1,
+    "meaning": "どんな所でも、住み慣れればよい所に思えてくる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "備えあれば憂いなし",
+    "reading": "そなえあればうれいなし",
+    "text": "{X}あれば憂いなし",
+    "blanks": 1,
+    "meaning": "ふだんから準備しておけば、いざというとき心配がない"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "立つ鳥跡を濁さず",
+    "reading": "たつとりあとをにごさず",
+    "text": "立つ{X}跡を濁さず",
+    "blanks": 1,
+    "meaning": "立ち去るときは、きれいに後始末をしていく"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "旅は道連れ世は情け",
+    "reading": "たびはみちづれよはなさけ",
+    "text": "旅は{X}世は情け",
+    "blanks": 1,
+    "meaning": "旅に連れがいると心強いように、世の中も助け合いが大切だ"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "鉄は熱いうちに打て",
+    "reading": "てつはあついうちにうて",
+    "text": "{X}は熱いうちに打て",
+    "blanks": 1,
+    "meaning": "物事は、時機をのがさず熱意のあるうちにやるのがよい"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "捕らぬ狸の皮算用",
+    "reading": "とらぬたぬきのかわざんよう",
+    "text": "捕らぬ{X}の皮算用",
+    "blanks": 1,
+    "meaning": "まだ手に入れていないものを当てにして、計画を立てる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "どんぐりの背比べ",
+    "reading": "どんぐりのせいくらべ",
+    "text": "{X}の背比べ",
+    "blanks": 1,
+    "meaning": "どれも同じくらいで、特にすぐれたものがない"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "飛んで火に入る夏の虫",
+    "reading": "とんでひにいるなつのむし",
+    "text": "飛んで{X}に入る夏の虫",
+    "blanks": 1,
+    "meaning": "自分から進んで、危険なところに飛びこむ"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "情けは人のためならず",
+    "reading": "なさけはひとのためならず",
+    "text": "{X}は人のためならず",
+    "blanks": 1,
+    "meaning": "人に親切にすれば、めぐりめぐって自分によいことが返ってくる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "ぬかに釘",
+    "reading": "ぬかにくぎ",
+    "text": "ぬかに{X}",
+    "blanks": 1,
+    "meaning": "手ごたえがなく、効き目がない",
+    "similar": "c"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "寝耳に水",
+    "reading": "ねみみにみず",
+    "text": "寝耳に{X}",
+    "blanks": 1,
+    "meaning": "突然のことで、とてもびっくりする"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "人のふり見てわがふり直せ",
+    "reading": "ひとのふりみてわがふりなおせ",
+    "text": "{X}見てわがふり直せ",
+    "blanks": 1,
+    "meaning": "他の人の行いを見て、自分の行いを直す"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "火のない所に煙は立たぬ",
+    "reading": "ひのないところにけむりはたたぬ",
+    "text": "{X}のない所に煙は立たぬ",
+    "blanks": 1,
+    "meaning": "うわさが立つのは、何か原因があるからだ"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "下手の横好き",
+    "reading": "へたのよこずき",
+    "text": "下手の{X}",
+    "blanks": 1,
+    "meaning": "下手なのに、そのことが大好きで熱心だ"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "負けるが勝ち",
+    "reading": "まけるがかち",
+    "text": "{X}が勝ち",
+    "blanks": 1,
+    "meaning": "むりに争わず相手にゆずるほうが、結局は得になる"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "身から出た錆",
+    "reading": "みからでたさび",
+    "text": "身から出た{X}",
+    "blanks": 1,
+    "meaning": "自分のした悪い行いのせいで、自分が苦しむ"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "餅は餅屋",
+    "reading": "もちはもちや",
+    "text": "{X}は{X}屋",
+    "blanks": 2,
+    "meaning": "何事も、その道の専門家に任せるのが一番だ"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "安物買いの銭失い",
+    "reading": "やすものがいのぜにうしない",
+    "text": "安物買いの{X}",
+    "blanks": 1,
+    "meaning": "安い物は品質が悪く、かえって損をする"
+   },
+   {
+    "kind": "kotowaza",
+    "original": "良薬は口に苦し",
+    "reading": "りょうやくはくちににがし",
+    "text": "{X}は口に苦し",
+    "blanks": 1,
+    "meaning": "ためになる忠告ほど、聞くのがつらい"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "猫の手も借りたい",
+    "reading": "ねこのてもかりたい",
+    "text": "{X}の手も借りたい",
+    "blanks": 1,
+    "meaning": "とても忙しくて、だれでもいいから手伝ってほしい"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "目から鱗が落ちる",
+    "reading": "めからうろこがおちる",
+    "text": "目から{X}が落ちる",
+    "blanks": 1,
+    "meaning": "あることをきっかけに、急に物事がよく分かるようになる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "喉から手が出る",
+    "reading": "のどからてがでる",
+    "text": "喉から{X}が出る",
+    "blanks": 1,
+    "meaning": "ほしくてほしくて、たまらない"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "顔から火が出る",
+    "reading": "かおからひがでる",
+    "text": "顔から{X}が出る",
+    "blanks": 1,
+    "meaning": "とても恥ずかしくて、顔が真っ赤になる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "足が棒になる",
+    "reading": "あしがぼうになる",
+    "text": "足が{X}になる",
+    "blanks": 1,
+    "meaning": "歩きすぎや立ちすぎで、足がひどく疲れる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "耳にたこができる",
+    "reading": "みみにたこができる",
+    "text": "耳に{X}ができる",
+    "blanks": 1,
+    "meaning": "同じことを何度も聞かされて、うんざりする"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "首を長くして待つ",
+    "reading": "くびをながくしてまつ",
+    "text": "{X}を長くして待つ",
+    "blanks": 1,
+    "meaning": "今か今かと、楽しみに待つ"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "油を売る",
+    "reading": "あぶらをうる",
+    "text": "{X}を売る",
+    "blanks": 1,
+    "meaning": "仕事の途中で、むだ話などをして怠ける"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "猫をかぶる",
+    "reading": "ねこをかぶる",
+    "text": "{X}をかぶる",
+    "blanks": 1,
+    "meaning": "本当の性格をかくして、おとなしそうに見せる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "馬が合う",
+    "reading": "うまがあう",
+    "text": "{X}が合う",
+    "blanks": 1,
+    "meaning": "気がよく合う"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "腕が鳴る",
+    "reading": "うでがなる",
+    "text": "{X}が鳴る",
+    "blanks": 1,
+    "meaning": "自分の力を見せたくて、うずうずする"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "鼻が高い",
+    "reading": "はながたかい",
+    "text": "{X}が高い",
+    "blanks": 1,
+    "meaning": "誇らしく、得意な気持ちだ"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "口が軽い",
+    "reading": "くちがかるい",
+    "text": "{X}が軽い",
+    "blanks": 1,
+    "meaning": "言ってはいけないことまで、すぐしゃべってしまう"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "雀の涙",
+    "reading": "すずめのなみだ",
+    "text": "{X}の涙",
+    "blanks": 1,
+    "meaning": "ほんのわずかしかない"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "朝飯前",
+    "reading": "あさめしまえ",
+    "text": "{X}前",
+    "blanks": 1,
+    "meaning": "とても簡単にできる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "お茶を濁す",
+    "reading": "おちゃをにごす",
+    "text": "{X}を濁す",
+    "blanks": 1,
+    "meaning": "いいかげんなことを言って、その場をごまかす"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "水に流す",
+    "reading": "みずにながす",
+    "text": "{X}に流す",
+    "blanks": 1,
+    "meaning": "過去のもめごとを、なかったことにする"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "手に汗を握る",
+    "reading": "てにあせをにぎる",
+    "text": "手に{X}を握る",
+    "blanks": 1,
+    "meaning": "はらはらして、緊張する"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "足を引っ張る",
+    "reading": "あしをひっぱる",
+    "text": "{X}を引っ張る",
+    "blanks": 1,
+    "meaning": "人の成功や前進のじゃまをする"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "目が点になる",
+    "reading": "めがてんになる",
+    "text": "目が{X}になる",
+    "blanks": 1,
+    "meaning": "びっくりして、あきれる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "頭が上がらない",
+    "reading": "あたまがあがらない",
+    "text": "{X}が上がらない",
+    "blanks": 1,
+    "meaning": "相手に負い目があって、対等にふるまえない"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "開いた口がふさがらない",
+    "reading": "あいたくちがふさがらない",
+    "text": "開いた{X}がふさがらない",
+    "blanks": 1,
+    "meaning": "あきれて、ものが言えない"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "揚げ足を取る",
+    "reading": "あげあしをとる",
+    "text": "{X}を取る",
+    "blanks": 1,
+    "meaning": "人の言いまちがいや言葉じりをとらえて、からかう"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "顔が広い",
+    "reading": "かおがひろい",
+    "text": "{X}が広い",
+    "blanks": 1,
+    "meaning": "知り合いが多い"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "肩を持つ",
+    "reading": "かたをもつ",
+    "text": "{X}を持つ",
+    "blanks": 1,
+    "meaning": "味方をする"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "口車に乗る",
+    "reading": "くちぐるまにのる",
+    "text": "{X}に乗る",
+    "blanks": 1,
+    "meaning": "うまい言葉にだまされる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "腰を抜かす",
+    "reading": "こしをぬかす",
+    "text": "{X}を抜かす",
+    "blanks": 1,
+    "meaning": "とてもびっくりして、立てなくなる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "さじを投げる",
+    "reading": "さじをなげる",
+    "text": "{X}を投げる",
+    "blanks": 1,
+    "meaning": "見込みがないと、あきらめる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "舌を巻く",
+    "reading": "したをまく",
+    "text": "{X}を巻く",
+    "blanks": 1,
+    "meaning": "とても感心して、おどろく"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "尻に火がつく",
+    "reading": "しりにひがつく",
+    "text": "尻に{X}がつく",
+    "blanks": 1,
+    "meaning": "物事がさしせまって、あわてる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "棚に上げる",
+    "reading": "たなにあげる",
+    "text": "{X}に上げる",
+    "blanks": 1,
+    "meaning": "自分に都合の悪いことは、知らないふりをする"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "手を焼く",
+    "reading": "てをやく",
+    "text": "{X}を焼く",
+    "blanks": 1,
+    "meaning": "あつかいに困る"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "歯が立たない",
+    "reading": "はがたたない",
+    "text": "{X}が立たない",
+    "blanks": 1,
+    "meaning": "相手が強すぎて、かなわない"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "腹を割る",
+    "reading": "はらをわる",
+    "text": "{X}を割る",
+    "blanks": 1,
+    "meaning": "本当の気持ちをかくさずに話す"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "へそを曲げる",
+    "reading": "へそをまげる",
+    "text": "{X}を曲げる",
+    "blanks": 1,
+    "meaning": "きげんを悪くして、すなおでなくなる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "骨が折れる",
+    "reading": "ほねがおれる",
+    "text": "{X}が折れる",
+    "blanks": 1,
+    "meaning": "苦労する。手間がかかる"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "耳が痛い",
+    "reading": "みみがいたい",
+    "text": "{X}が痛い",
+    "blanks": 1,
+    "meaning": "自分の弱点を言われて、聞くのがつらい"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "胸をなでおろす",
+    "reading": "むねをなでおろす",
+    "text": "{X}をなでおろす",
+    "blanks": 1,
+    "meaning": "心配ごとがなくなって、ほっとする"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "目に入れても痛くない",
+    "reading": "めにいれてもいたくない",
+    "text": "{X}に入れても痛くない",
+    "blanks": 1,
+    "meaning": "かわいくて、たまらない"
+   },
+   {
+    "kind": "kanyoku",
+    "original": "三日坊主",
+    "reading": "みっかぼうず",
+    "text": "三日{X}",
+    "blanks": 1,
+    "meaning": "あきっぽくて、長続きしない"
+   }
+  ]
+ }
+}
