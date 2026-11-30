@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>面白い事をyeah</title>
+<style>
+:root { --bg: #f6f3ee; --ink: #2b2622; --sub: #7a6f66; --acc: #b8442e; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+header.top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fff; border-bottom: 1px solid #e5ded5; }
+header.top a.home { text-decoration: none; font-size: 22px; }
+header.top b { font-size: 17px; }
+main { max-width: 560px; margin: 0 auto; padding: 16px; }
+.card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+label { display: block; margin: 10px 0 4px; font-size: 14px; color: var(--sub); }
+input { width: 100%; font-size: 17px; padding: 10px; border: 1px solid #d8d0c6; border-radius: 10px; }
+button { font-size: 17px; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--acc); color: #fff; margin-top: 12px; width: 100%; }
+ul.online { list-style: none; padding: 0; margin: 0; }
+ul.online li { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+ul.online li .ic { width: 32px; height: 32px; }
+.st { font-size: 13px; color: var(--sub); }
+footer { text-align: center; font-size: 12px; color: var(--sub); padding: 20px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="/" title="ホームへ">🏠</a><b>🪭 面白い事をyeah</b><span class="st" id="st"></span></header>
+<main id="app"></main>
+<footer id="ver"></footer>
+<script>/*__ICONS__*/</script>
+<script>/*__FAMNET__*/</script>
+<script>/*__GAME__*/</script>
+<script>
+(function () {
+  'use strict';
+  // 雛形: 名前と合言葉（全ゲーム共通）→ ロビー（いま開いている家族の一覧）。ゲーム本体はここから作る。
+  const DB_URL = 'https://kama-fam-games-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const VERSION = 'v0.1.0';
+  const F = window.FAMNET, G = window.GAME, ICONS = window.TU_ICONS || [];
+  const LS = { pid: 'tu.pid', name: 'tu.name', icon: 'tu.icon', pass: 'tu.pass' }; // 全ゲーム共通
+  const S = { db: null, tree: null, offset: 0 };
+  const app = document.getElementById('app');
+  document.getElementById('ver').textContent = VERSION;
+
+  function h(tag, attrs) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (k === 'text') e.textContent = v;
+      else if (k === 'class') e.className = v;
+      else e.setAttribute(k, v);
+    }
+    for (const c of Array.prototype.slice.call(arguments, 2)) if (c != null) e.append(c);
+    return e;
+  }
+  const status = (t) => { document.getElementById('st').textContent = t; };
+  function pid() {
+    let p = localStorage.getItem(LS.pid);
+    if (!p) { const a = new Uint32Array(3); crypto.getRandomValues(a); p = 'p' + Array.from(a, (x) => x.toString(36)).join(''); localStorage.setItem(LS.pid, p); }
+    return p;
+  }
+  const iconSvg = (id) => { const i = ICONS.find((x) => x.id === id); return i ? i.svg : ''; };
+
+  function profile() {
+    const name = h('input', { maxlength: 12, value: localStorage.getItem(LS.name) || '' });
+    const pass = h('input', { type: 'password', value: localStorage.getItem(LS.pass) || '' });
+    app.replaceChildren(h('div', { class: 'card' },
+      h('label', { text: '名前' }), name,
+      h('label', { text: '家族の合言葉' }), pass,
+      h('button', { text: 'はじめる', onclick: () => {
+        if (!name.value.trim() || !pass.value.trim()) return;
+        localStorage.setItem(LS.name, name.value.trim()); localStorage.setItem(LS.pass, pass.value.trim());
+        connect();
+      } })));
+  }
+
+  async function connect() {
+    const fk = await F.familyKey(localStorage.getItem(LS.pass));
+    S.db = new F.DbClient(DB_URL, fk + '/' + G.ID);
+    S.db.listen((tree) => { S.tree = tree; render(); }, (st) => status(st === 'connected' ? '' : st === 'denied' ? '合言葉が違うか、ルールが未設定' : 'つなぎ直し中…'));
+    beat(); setInterval(beat, 15000); setInterval(render, 5000); // 抜けた人を一覧から外す
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { S.db.ensureOpen(30000); beat(); } });
+    render();
+  }
+
+  async function beat() {
+    const v = { name: localStorage.getItem(LS.name), lastSeen: F.SERVER_TIME };
+    const icon = localStorage.getItem(LS.icon); if (icon) v.icon = icon;
+    try {
+      const t0 = Date.now();
+      const saved = await S.db.put('presence/' + pid(), v);
+      if (saved && typeof saved.lastSeen === 'number') S.offset = saved.lastSeen - (t0 + Date.now()) / 2; // サーバー時刻とのずれ
+    } catch (e) {
+      if (e instanceof F.DeniedError) status('書き込みが拒否されました（Firebase のルールを貼り直してください）');
+      else console.warn('presence', e);
+    }
+  }
+
+  function render() {
+    const online = F.onlinePlayers(S.tree, Date.now(), S.offset);
+    const list = h('ul', { class: 'online' });
+    for (const p of online) {
+      const ic = h('span', { class: 'ic' }); ic.innerHTML = iconSvg(p.icon);
+      list.append(h('li', null, ic, h('span', { text: p.name + (p.pid === pid() ? '（あなた）' : '') })));
+    }
+    app.replaceChildren(
+      h('div', { class: 'card' }, h('b', { text: 'いまいる家族 ' + online.length + '人' }), list),
+      h('div', { class: 'card' }, h('p', { class: 'st', text: 'ゲーム本体はこれから作ります。' })));
+  }
+
+  if (localStorage.getItem(LS.name) && localStorage.getItem(LS.pass)) connect(); else profile();
+})();
+</script>
+</body>
+</html>
