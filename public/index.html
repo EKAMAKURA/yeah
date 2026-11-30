@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>面白い事をyeah</title>
+<style>
+:root { --bg: #f6f3ee; --ink: #2b2622; --sub: #7a6f66; --acc: #b8442e; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+header.top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fff; border-bottom: 1px solid #e5ded5; }
+header.top a.home { text-decoration: none; font-size: 22px; }
+header.top b { font-size: 17px; }
+main { max-width: 560px; margin: 0 auto; padding: 16px; }
+.card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+label { display: block; margin: 10px 0 4px; font-size: 14px; color: var(--sub); }
+input { width: 100%; font-size: 17px; padding: 10px; border: 1px solid #d8d0c6; border-radius: 10px; }
+button { font-size: 17px; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--acc); color: #fff; margin-top: 12px; width: 100%; }
+ul.online { list-style: none; padding: 0; margin: 0; }
+ul.online li { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+ul.online li .ic { width: 32px; height: 32px; }
+.st { font-size: 13px; color: var(--sub); }
+footer { text-align: center; font-size: 12px; color: var(--sub); padding: 20px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="/" title="ホームへ">🏠</a><b>🪭 面白い事をyeah</b><span class="st" id="st"></span></header>
+<main id="app"></main>
+<footer id="ver"></footer>
+<script>/* つなぎうた キャラアイコン（オリジナル描画） */
+(function (root) {
+  const ICONS = [
+    { id: 'elephant', name: '弱気な象', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e4edf6"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="70" rx="18" ry="15" fill="#b9bec8"/><ellipse cx="42" cy="84" rx="5" ry="3" fill="#b9bec8"/><ellipse cx="58" cy="84" rx="5" ry="3" fill="#b9bec8"/><ellipse cx="30" cy="50" rx="10" ry="17" fill="#b9bec8" transform="rotate(25 30 50)"/><ellipse cx="70" cy="50" rx="10" ry="17" fill="#b9bec8" transform="rotate(-25 70 50)"/><circle cx="50" cy="40" r="17" fill="#b9bec8"/><circle cx="43" cy="40" r="4.2" fill="#ffffff" stroke-width="2.2"/><circle cx="43" cy="40.8" r="2.3" fill="#3a2e26" stroke="none"/><circle cx="44" cy="39.6" r="0.9" fill="#ffffff" stroke="none"/><circle cx="57" cy="40" r="4.2" fill="#ffffff" stroke-width="2.2"/><circle cx="57" cy="40.8" r="2.3" fill="#3a2e26" stroke="none"/><circle cx="58" cy="39.6" r="0.9" fill="#ffffff" stroke="none"/><path d="M39 46q4 2 8 0M53 46q4 2 8 0" fill="none" stroke="#5aa9e6" stroke-width="2"/><path d="M37 33l6-4M63 33l-6-4" fill="none"/><path d="M50 47q1 12-7 12q-5-1-3-5" fill="none" stroke-width="9"/><path d="M50 47q1 12-7 12q-5-1-3-5" fill="none" stroke="#b9bec8" stroke-width="3.6"/><path d="M71 20q-4 6 0 8q4-2 0-8zM78 30q-3 4 0 6q3-2 0-6z" fill="#8ccbf0" stroke-width="1.8"/><path d="M17 66l-4-2M18 73h-5M83 66l4-2M82 73h5" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'giraffe', name: '首の短いキリン', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fdf1d6"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="77" rx="24" ry="14" fill="#f2c75c"/><circle cx="38" cy="76" r="3" fill="#c98a4b" stroke="none"/><circle cx="52" cy="82" r="3.5" fill="#c98a4b" stroke="none"/><circle cx="63" cy="73" r="3" fill="#c98a4b" stroke="none"/><path d="M42 30l-3-11M58 30l3-11" fill="none"/><circle cx="39" cy="18" r="3" fill="#c98a4b"/><circle cx="61" cy="18" r="3" fill="#c98a4b"/><ellipse cx="31" cy="36" rx="6" ry="3.5" fill="#f2c75c"/><ellipse cx="69" cy="36" rx="6" ry="3.5" fill="#f2c75c"/><ellipse cx="50" cy="44" rx="17" ry="17" fill="#f2c75c"/><circle cx="40" cy="37" r="2.5" fill="#c98a4b" stroke="none"/><circle cx="60" cy="35" r="2.2" fill="#c98a4b" stroke="none"/><ellipse cx="50" cy="53" rx="11" ry="7" fill="#f7e1a8"/><circle cx="43" cy="42" r="1.6" fill="#3a2e26"/><circle cx="57" cy="42" r="1.6" fill="#3a2e26"/><circle cx="46" cy="52" r="1" fill="#3a2e26"/><circle cx="54" cy="52" r="1" fill="#3a2e26"/><path d="M73 58q4 4 0 7" fill="none" stroke-width="2"/><path d="M77 55q5 7 0 13" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'lion', name: '全然怖くないライオン', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff0dc"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="73.0" cy="50.0" r="9" fill="#e8954a"/><circle cx="68.6" cy="63.5" r="9" fill="#e8954a"/><circle cx="57.1" cy="71.9" r="9" fill="#e8954a"/><circle cx="42.9" cy="71.9" r="9" fill="#e8954a"/><circle cx="31.4" cy="63.5" r="9" fill="#e8954a"/><circle cx="27.0" cy="50.0" r="9" fill="#e8954a"/><circle cx="31.4" cy="36.5" r="9" fill="#e8954a"/><circle cx="42.9" cy="28.1" r="9" fill="#e8954a"/><circle cx="57.1" cy="28.1" r="9" fill="#e8954a"/><circle cx="68.6" cy="36.5" r="9" fill="#e8954a"/><circle cx="50" cy="50" r="19" fill="#f6d184"/><circle cx="36" cy="34" r="4" fill="#f6d184"/><circle cx="64" cy="34" r="4" fill="#f6d184"/><circle cx="43" cy="47" r="1.6" fill="#3a2e26"/><circle cx="57" cy="47" r="1.6" fill="#3a2e26"/><path d="M39 41q4-2 7 1M61 41q-4-2-7 1" fill="none"/><path d="M47 53h6l-3 3z" fill="#e57d7d"/><path d="M44 59q3 3 6 0q3 3 6 0" fill="none"/><ellipse cx="38" cy="55" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/><ellipse cx="62" cy="55" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/><circle cx="73.0" cy="22.0" r="2.6" fill="#ffffff" stroke-width="2"/><circle cx="69.5" cy="26.8" r="2.6" fill="#ffffff" stroke-width="2"/><circle cx="64.0" cy="24.9" r="2.6" fill="#ffffff" stroke-width="2"/><circle cx="64.0" cy="19.1" r="2.6" fill="#ffffff" stroke-width="2"/><circle cx="69.5" cy="17.2" r="2.6" fill="#ffffff" stroke-width="2"/><circle cx="68" cy="22" r="2.4" fill="#ffd84a" stroke-width="2"/></g></svg>' },
+    { id: 'dog', name: '太った犬', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e6f2e0"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="68" rx="34" ry="25" fill="#e2b47e"/><ellipse cx="50" cy="74" rx="20" ry="15" fill="#f4dcb6" stroke="none"/><path d="M24 90q2 4 7 3M76 90q-2 4-7 3" fill="none"/><circle cx="50" cy="42" r="19" fill="#e2b47e"/><path d="M33 33q-8 4-6 18q5 1 8-6M67 33q8 4 6 18q-5 1-8-6" fill="#9a6a42"/><circle cx="43" cy="40" r="1.6" fill="#3a2e26"/><circle cx="57" cy="40" r="1.6" fill="#3a2e26"/><ellipse cx="50" cy="47" rx="3.5" ry="2.5" fill="#3a2e26"/><path d="M44 52q6 4 12 0" fill="none"/><path d="M48 54q2 7 4 0" fill="#ef8a8a" stroke-width="2"/><path d="M38 58q12 6 24 0" fill="none" stroke-width="2"/><ellipse cx="38" cy="47" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/><ellipse cx="62" cy="47" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/></g></svg>' },
+    { id: 'cat', name: '寒そうな猫', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e1eefa"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="77" rx="15" ry="13" fill="#c9c3bd"/><path d="M33 34l2-15 11 9M67 34l-2-15-11 9" fill="#c9c3bd"/><circle cx="50" cy="44" r="18" fill="#c9c3bd"/><path d="M40 42l4 2-4 2M60 42l-4 2 4 2" fill="none" stroke-width="2.2"/><ellipse cx="50" cy="49" rx="3" ry="2.2" fill="#5d9bd5"/><path d="M43 55l2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2" fill="none" stroke-width="2"/><path d="M31 60q19 9 38 0l1 7q-20 9-40 0z" fill="#e0605a"/><path d="M58 64l4 16 7-2-4-14" fill="#e0605a"/><path d="M19 36l-4 4 4 4-4 4M81 36l4 4-4 4 4 4" fill="none" stroke-width="2.2"/><path d="M22 70h8M26 66v8M23 67l6 6M29 67l-6 6" fill="none" stroke-width="1.8"/></g></svg>' },
+    { id: 'pig', name: '美味しそうな豚', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fde4e4"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M35 38l-4-13 13 7M65 38l4-13-13 7" fill="#f7b3c2"/><circle cx="50" cy="52" r="20" fill="#f7b3c2"/><ellipse cx="50" cy="57" rx="8" ry="6" fill="#f390a8"/><circle cx="47" cy="57" r="1.1" fill="#3a2e26"/><circle cx="53" cy="57" r="1.1" fill="#3a2e26"/><circle cx="42" cy="47" r="1.6" fill="#3a2e26"/><circle cx="58" cy="47" r="1.6" fill="#3a2e26"/><path d="M46 66q4 2 8 0" fill="none"/><ellipse cx="37" cy="58" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/><ellipse cx="63" cy="58" rx="3.5" ry="2.2" fill="#f4a3a3" stroke="none"/><path d="M17 40v14q0 4 3 4v24M14 40v8q0 4 6 4q6 0 6-4v-8M20 40v8" fill="none"/><path d="M82 40q-6 8-2 18h2v24" fill="#e8e8e8"/><path d="M43 28q-3-5 0-9M50 26q-3-5 0-10M57 28q-3-5 0-9" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'monkey', name: 'いたずら好きのサル', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#f3ead8"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="46" r="9" fill="#a8754a"/><circle cx="72" cy="46" r="9" fill="#a8754a"/><circle cx="28" cy="46" r="4.5" fill="#f2c9a0" stroke="none"/><circle cx="72" cy="46" r="4.5" fill="#f2c9a0" stroke="none"/><circle cx="50" cy="46" r="21" fill="#a8754a"/><path d="M50 40q-6-8-13-3q-5 6 0 14q-3 12 13 13q16-1 13-13q5-8 0-14q-7-5-13 3z" fill="#f2c9a0"/><circle cx="43" cy="45" r="1.6" fill="#3a2e26"/><path d="M54 45q3-3 6 0" fill="none"/><path d="M38 38l6 2M62 37l-6 3" fill="none"/><circle cx="48" cy="52" r="0.9" fill="#3a2e26"/><circle cx="52" cy="52" r="0.9" fill="#3a2e26"/><path d="M41 56q9 7 18 0z" fill="#ffffff"/><path d="M53 59q2 6 5 1" fill="#ef8a8a" stroke-width="2"/><path d="M60 78q4-8 12-8q-2 6 6 10q-8 2-10-2q-2 6-8 0z" fill="#f6dc5a"/></g></svg>' },
+    { id: 'sheep', name: '毛を刈られず伸び放題の羊', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e9eedb"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M38 82v10M48 84v9M56 84v9M64 82v10" fill="none"/><circle cx="30" cy="36" r="11" fill="#fbf8ef"/><circle cx="44" cy="28" r="11" fill="#fbf8ef"/><circle cx="58" cy="28" r="11" fill="#fbf8ef"/><circle cx="71" cy="36" r="11" fill="#fbf8ef"/><circle cx="76" cy="52" r="11" fill="#fbf8ef"/><circle cx="72" cy="67" r="11" fill="#fbf8ef"/><circle cx="58" cy="75" r="11" fill="#fbf8ef"/><circle cx="42" cy="75" r="11" fill="#fbf8ef"/><circle cx="28" cy="67" r="11" fill="#fbf8ef"/><circle cx="24" cy="52" r="11" fill="#fbf8ef"/><circle cx="50" cy="52" r="24" fill="#fbf8ef" stroke="none"/><ellipse cx="50" cy="56" rx="9" ry="11" fill="#6b5a4e"/><circle cx="44" cy="47" r="6" fill="#fbf8ef"/><circle cx="50" cy="45" r="6" fill="#fbf8ef"/><circle cx="56" cy="47" r="6" fill="#fbf8ef"/><circle cx="46" cy="55" r="1.2" fill="#ffffff" stroke="none"/><circle cx="54" cy="55" r="1.2" fill="#ffffff" stroke="none"/><path d="M47 62q3 2 6 0" fill="none" stroke="#fbf8ef" stroke-width="2"/><path d="M33 50q3 4 0 8M67 50q-3 4 0 8M50 32q4 3 8 0" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'penguin', name: '勉強ができそうなペンギン', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e1ebf5"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="42" cy="91" rx="6" ry="3" fill="#f0a040"/><ellipse cx="58" cy="91" rx="6" ry="3" fill="#f0a040"/><ellipse cx="50" cy="60" rx="24" ry="30" fill="#3f4f66"/><ellipse cx="50" cy="66" rx="15" ry="21" fill="#ffffff"/><ellipse cx="50" cy="45" rx="15" ry="11" fill="#ffffff" stroke="none"/><circle cx="43" cy="44" r="5.5" fill="none" stroke-width="2.2"/><circle cx="57" cy="44" r="5.5" fill="none" stroke-width="2.2"/><path d="M48.5 44h3" fill="none" stroke-width="2.2"/><circle cx="43" cy="44" r="1.3" fill="#3a2e26"/><circle cx="57" cy="44" r="1.3" fill="#3a2e26"/><path d="M46 51l4 4 4-4z" fill="#f0a040"/><path d="M28 27l22-9 22 9-22 9z" fill="#2a2f3a"/><path d="M37 31v6q13 5 26 0v-6" fill="#2a2f3a"/><path d="M72 27v12" fill="none" stroke="#e8b830"/><circle cx="72" cy="40" r="1.8" fill="#e8b830" stroke="#e8b830"/><path d="M37 70l13 4 13-4v14l-13 4-13-4z" fill="#7ab0e0"/><path d="M50 74v14" fill="none"/></g></svg>' },
+    { id: 'camel', name: 'やる気のないラクダ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fbeed3"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M30 80q2-22 18-24q6-12 14-2q8-10 14 2q10 4 10 24z" fill="#d9a86a"/><path d="M40 80v8M70 80v8" fill="none"/><path d="M12 80h78" fill="none" stroke-width="2"/><ellipse cx="24" cy="72" rx="13" ry="9" fill="#d9a86a"/><ellipse cx="17" cy="64" rx="3" ry="2" fill="#d9a86a"/><path d="M22 69h7M22 69q3.5 2 7 0" fill="#3a2e26" stroke-width="2"/><path d="M13 76q4 3 8 1q-2 3-6 3z" fill="#c08850"/><path d="M15 79v4" fill="none" stroke="#7ab0e0" stroke-width="2"/><path d="M44 46c-6 0-8-6-3-8c0-5 7-5 8-1c5-1 6 5 2 7c-1 3-5 3-7 2z" fill="#ffffff" stroke-width="2"/><circle cx="36" cy="56" r="1.8" fill="#ffffff" stroke-width="1.8"/><circle cx="31" cy="62" r="1.2" fill="#ffffff" stroke-width="1.5"/></g></svg>' },
+    { id: 'flamingo', name: '太って飛べそうにないフラミンゴ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fde6ee"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M46 72l-2 12l-6 8M58 72l2 20" fill="none" stroke-width="2.4"/><path d="M34 50c-10-10-10-24-1-28" fill="none" stroke-width="9"/><path d="M34 50c-10-10-10-24-1-28" fill="none" stroke="#f59ab4" stroke-width="3.6"/><ellipse cx="54" cy="55" rx="26" ry="21" fill="#f59ab4"/><path d="M72 48q10-6 12-2q-4 6-12 8" fill="#f8bccd"/><path d="M40 52q-10-4-10 2q4 4 10 2" fill="#f8bccd"/><circle cx="37" cy="22" r="8" fill="#f59ab4"/><circle cx="38" cy="20" r="1.6" fill="#3a2e26"/><path d="M43 21q8 1 8 7q-1 2-3 1q-1-4-5-4z" fill="#ffffff"/><path d="M48 26q1 3 3 3" fill="#3a2e26" stroke-width="2"/><path d="M84 36v4M88 38l-3 3M78 44l-1-3" fill="none" stroke-width="2"/><path d="M52 62q4 2 8 0" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'gorilla', name: '眼鏡をかけた雌ゴリラ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#ece6f3"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="48" r="6" fill="#5d5a61"/><circle cx="74" cy="48" r="6" fill="#5d5a61"/><path d="M28 52c0-24 10-32 22-32s22 8 22 32c0 18-10 26-22 26s-22-8-22-26z" fill="#5d5a61"/><path d="M34 42q16-8 32 0q4 6-4 8h-24q-8-2-4-8z" fill="#b8a79a"/><ellipse cx="50" cy="61" rx="15" ry="11" fill="#b8a79a"/><circle cx="42" cy="44" r="6" fill="#ffffff" fill-opacity="0.5"/><circle cx="58" cy="44" r="6" fill="#ffffff" fill-opacity="0.5"/><path d="M48 44h4M36 43l-6-2M64 43l6-2" fill="none"/><circle cx="42" cy="44" r="1.3" fill="#3a2e26"/><circle cx="58" cy="44" r="1.3" fill="#3a2e26"/><path d="M38 39l-2-2M62 39l2-2" fill="none" stroke-width="2"/><ellipse cx="46" cy="58" rx="1.4" ry="1" fill="#3a2e26"/><ellipse cx="54" cy="58" rx="1.4" ry="1" fill="#3a2e26"/><path d="M44 66q6 3 12 0" fill="#e86a8a" stroke-width="2.4"/><ellipse cx="36" cy="56" rx="3.5" ry="2.2" fill="#f3a0b8" stroke="none"/><ellipse cx="64" cy="56" rx="3.5" ry="2.2" fill="#f3a0b8" stroke="none"/><path d="M60 24l-10-6v12zM60 24l10-6v12z" fill="#f36b9c"/><circle cx="60" cy="24" r="2.5" fill="#f36b9c"/></g></svg>' },
+    { id: 'squirrel', name: '笑いが止まらないリス', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fbeadb"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-12 50 60)"><path d="M64 88c20-4 24-32 12-44c-8-8-20-4-18 6c8 2 10 14 2 24" fill="#d9894a"/><ellipse cx="50" cy="74" rx="16" ry="16" fill="#d9894a"/><ellipse cx="50" cy="76" rx="10" ry="11" fill="#f4d3ac"/><path d="M37 66q4 12 13 10" fill="none" stroke-width="9"/><path d="M37 66q4 12 13 10" fill="none" stroke="#d9894a" stroke-width="3.6"/><path d="M63 66q-4 12-13 10" fill="none" stroke-width="9"/><path d="M63 66q-4 12-13 10" fill="none" stroke="#d9894a" stroke-width="3.6"/><path d="M35 30l-2-13 10 7M65 30l2-13-10 7" fill="#d9894a"/><circle cx="50" cy="42" r="18" fill="#d9894a"/><path d="M37 34l6 3-6 3M63 34l-6 3 6 3" fill="none" stroke-width="2.6"/><path d="M35 43q-3 5 0 7q3-2 0-7zM65 43q-3 5 0 7q3-2 0-7z" fill="#8ccbf0" stroke-width="1.8"/><circle cx="50" cy="42" r="1.2" fill="#3a2e26"/><path d="M41 46q9 18 18 0z" fill="#d9534f"/><path d="M45 53q5-4 10 0q-5 4-10 0z" fill="#f39a9a" stroke="none"/></g><path d="M16 30l6 3M14 42h7M18 54l6-2M84 26l-6 4M86 38h-7M82 50l-6-1" fill="none" stroke-width="2.4"/></g></svg>' },
+    { id: 'bear', name: '冬眠中の熊', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e2def0"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 82q0-26 36-28q38 0 38 28z" fill="#a0703f"/><path d="M10 82h82" fill="none" stroke-width="2"/><circle cx="29" cy="58" r="5" fill="#a0703f"/><circle cx="48" cy="54" r="5" fill="#a0703f"/><circle cx="38" cy="66" r="15" fill="#a0703f"/><ellipse cx="38" cy="72" rx="7" ry="5" fill="#e1c39a"/><ellipse cx="38" cy="70" rx="2.5" ry="1.8" fill="#3a2e26"/><path d="M29 63q3 2 6 0M41 63q3 2 6 0" fill="none" stroke-width="2.2"/><path d="M36 75q2 2 4 0" fill="none" stroke-width="2"/><circle cx="42" cy="77" r="1.6" fill="#cfe8ff" stroke-width="1.6"/><path d="M60 74q4 4 10 2M72 72q4 4 10 2" fill="none" stroke-width="2"/><path d="M60 40h7l-7 8h7" fill="none"/><path d="M72 28h9l-9 10h9" fill="none"/><path d="M52 22h5l-5 6h5" fill="none"/></g></svg>' },
+    { id: 'redpanda', name: '立ち上がって威嚇しているレッサーパンダ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fbe5d8"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M60 78q20 2 26-10" fill="none" stroke-width="11"/><path d="M60 78q20 2 26-10" fill="none" stroke="#c8562e" stroke-width="5.4"/><path d="M72 80l3-6M79 77l3-6" fill="none" stroke="#5a2e1e" stroke-width="2.4"/><path d="M40 92v-8M60 92v-8" fill="none" stroke="#5a2e1e" stroke-width="7"/><path d="M38 56q-14-8-18-24M62 56q14-8 18-24" fill="none" stroke-width="11"/><path d="M38 56q-14-8-18-24M62 56q14-8 18-24" fill="none" stroke="#5a2e1e" stroke-width="5.4"/><ellipse cx="50" cy="68" rx="15" ry="20" fill="#5a2e1e"/><ellipse cx="50" cy="66" rx="9" ry="13" fill="#c8562e" stroke="none"/><path d="M34 28l2-12 9 7M66 28l-2-12-9 7" fill="#c8562e"/><circle cx="50" cy="36" r="16" fill="#c8562e"/><path d="M36 40q4-6 8 0q6 4 12 0q4-6 8 0q2 10-14 12q-16-2-14-12z" fill="#ffffff"/><circle cx="40" cy="30" r="3" fill="#ffffff" stroke="none"/><circle cx="60" cy="30" r="3" fill="#ffffff" stroke="none"/><circle cx="43" cy="36" r="1.6" fill="#3a2e26"/><circle cx="57" cy="36" r="1.6" fill="#3a2e26"/><path d="M38 32l7 2M62 32l-7 2" fill="none" stroke-width="2"/><ellipse cx="50" cy="42" rx="2.2" ry="1.6" fill="#3a2e26"/><path d="M46 46q4-3 8 0" fill="none" stroke-width="2"/><path d="M14 22l4 4M12 32h5M86 22l-4 4M88 32h-5" fill="none" stroke-width="2"/></g></svg>' },
+    { id: 'molerat', name: 'きょとんとしているハダカデバネズミ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#f4e8f0"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M26 90q-2-44 24-50q26 6 24 50z" fill="#f2bfae"/><circle cx="50" cy="48" r="18" fill="#f2bfae"/><circle cx="43" cy="44" r="1.1" fill="#3a2e26"/><circle cx="57" cy="44" r="1.1" fill="#3a2e26"/><path d="M44 36q6 2 12 0M40 54q-4 2-6 0M60 54q4 2 6 0M36 70q4 3 8 1M58 78q4 2 8-1" fill="none" stroke-width="2"/><ellipse cx="50" cy="54" rx="6" ry="4" fill="#eaa592"/><path d="M46 57h8v12h-8z" fill="#fffbea"/><path d="M50 57v12" fill="none" stroke-width="2"/><path d="M68 22q0-7 7-7t7 7q0 5-7 7v4" fill="none" stroke-width="3"/><circle cx="75" cy="39" r="1.6" fill="#3a2e26"/></g></svg>' },
+    { id: 'capybara', name: '水風呂で震えているカピバラ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#dff1f4"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M28 64v-26q0-16 22-16q22 0 22 16v26z" fill="#a98058"/><ellipse cx="34" cy="22" rx="4" ry="3" fill="#a98058"/><ellipse cx="66" cy="22" rx="4" ry="3" fill="#a98058"/><ellipse cx="50" cy="50" rx="13" ry="9" fill="#8e6a48"/><circle cx="40" cy="36" r="1.4" fill="#3a2e26"/><circle cx="60" cy="36" r="1.4" fill="#3a2e26"/><path d="M37 33l5-2M63 33l-5-2" fill="none" stroke-width="2"/><ellipse cx="45" cy="47" rx="1.4" ry="1" fill="#3a2e26"/><ellipse cx="55" cy="47" rx="1.4" ry="1" fill="#3a2e26"/><path d="M44 54l2-2 2 2 2-2 2 2 2-2 2 2" fill="none" stroke-width="2"/><path d="M8 62q8-4 14 0t14 0t14 0t14 0t14 0t14 0v14q-6 22-42 22t-42-22z" fill="#9fd3ea"/><path d="M60 62l8-6 7 6-7 7z" fill="#ffffff" stroke-width="2.2"/><path d="M22 70l6-5 6 5-6 6z" fill="#ffffff" stroke-width="2.2"/><path d="M20 32l-4 3 4 3-4 3M80 32l4 3-4 3 4 3" fill="none" stroke-width="2.2"/></g></svg>' },
+    { id: 'crocodile', name: '温泉でのぼせているワニ', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fde6dc"/><g stroke="#3a2e26" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="40" r="8" fill="#7fb069"/><circle cx="46" cy="38" r="8" fill="#7fb069"/><path d="M18 70v-12q0-14 18-14h40q12 0 12 10v8q0 8-10 8z" fill="#7fb069"/><path d="M27 40q3 3 6 0M43 38q3 3 6 0" fill="none" stroke-width="2.2"/><ellipse cx="82" cy="49" rx="1.6" ry="1" fill="#3a2e26"/><path d="M36 62h46" fill="none" stroke-width="2.4"/><path d="M42 62l2 4 2-4M52 62l2 4 2-4M62 62l2 4 2-4M72 62l2 4 2-4" fill="#ffffff" stroke-width="1.8"/><ellipse cx="30" cy="56" rx="7" ry="4.5" fill="#e8524a" stroke="none" fill-opacity="0.75"/><ellipse cx="62" cy="53" rx="9" ry="4" fill="#e8524a" stroke="none" fill-opacity="0.6"/><path d="M20 28l32-5l3 6-34 4z" fill="#ffffff"/><path d="M30 27v5M41 25v5" fill="none" stroke="#7ab0e0" stroke-width="1.8"/><path d="M8 68q8-4 14 0t14 0t14 0t14 0t14 0t14 0v8q-6 22-42 22t-42-22z" fill="#f7c7a2"/><path d="M66 40q-4-5 0-10M78 38q-4-5 0-10M14 40q-4-5 0-10" fill="none" stroke-width="2.2"/><path d="M86 44l3-2M86 50l4 0" fill="none" stroke="#e05050" stroke-width="1.8"/></g></svg>' },
+  ];
+  if (typeof module !== 'undefined' && module.exports) module.exports = ICONS; else root.TU_ICONS = ICONS;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* 家族ゲーム共通: 合言葉→家族キー、Firebase RTDB の REST/SSE クライアント、木の操作、参加中の一覧。
+ * 家族ホールデム（../../ポーカー/src/net.js, commit 9980293）から共通部分だけを取り出したもの。元は短歌（../../ゲーム/src/core.js）。
+ * 新しいゲームには tools/new_game.cjs が src/famnet.js として写す。ブラウザでは window.FAMNET、Node では module.exports。 */
+(function (root) {
+  'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+
+  // ---- 合言葉 → 家族キー（全ゲーム共通。データは {家族キー}/{ゲームの id} 以下） ----
+  const FAMILY_SALT = 'tsunagiuta-v1:';
+  const enc = (s) => new TextEncoder().encode(s);
+  const hex = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  async function familyKey(pass) {
+    return 'f_' + hex(await root.crypto.subtle.digest('SHA-256', enc(FAMILY_SALT + String(pass).normalize('NFC').trim()))).slice(0, 32);
+  }
+
+  // ---- 木の操作（SSE の put / patch） ----
+  function splitPath(path) { return String(path || '/').split('/').filter(Boolean); }
+  const isEmpty = (v) => v == null || (typeof v === 'object' && Object.keys(v).length === 0);
+  const clone = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
+  function prune(node) {
+    if (!node || typeof node !== 'object') return node;
+    for (const k of Object.keys(node)) { node[k] = prune(node[k]); if (isEmpty(node[k])) delete node[k]; }
+    return isEmpty(node) ? null : node;
+  }
+  function applyPut(tree, path, data) {
+    const parts = splitPath(path);
+    if (parts.length === 0) return data == null ? null : clone(data);
+    tree = tree && typeof tree === 'object' ? tree : {};
+    let node = tree;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!node[parts[i]] || typeof node[parts[i]] !== 'object') node[parts[i]] = {};
+      node = node[parts[i]];
+    }
+    const last = parts[parts.length - 1];
+    if (data == null) delete node[last]; else node[last] = clone(data);
+    return prune(tree);
+  }
+  function applyPatch(tree, path, data) {
+    for (const k of Object.keys(data || {})) tree = applyPut(tree, (path === '/' ? '' : path) + '/' + k, data[k]);
+    return tree;
+  }
+  function asArray(v) {
+    if (Array.isArray(v)) return v;
+    if (!v || typeof v !== 'object') return [];
+    const out = [];
+    for (const k of Object.keys(v)) if (/^\d+$/.test(k)) out[Number(k)] = v[k];
+    return out;
+  }
+
+  /** 番号つきキー（h0, h1… / a0, a1…）を数値順に、0 から最初の欠番の手前まで */
+  function seq(obj, prefix) {
+    const out = [];
+    if (!obj || typeof obj !== 'object') return out;
+    for (let i = 0; ; i++) { const v = obj[prefix + i]; if (v == null) break; out.push(v); }
+    return out;
+  }
+
+
+  /** 参加中（45秒以内に presence を書いた人）。名前順 */
+  function onlinePlayers(tree, now, offset) {
+    const ps = (tree && tree.presence) || {};
+    const t = now + (offset || 0);
+    return Object.keys(ps)
+      .filter((pid) => ps[pid] && typeof ps[pid].lastSeen === 'number' && t - ps[pid].lastSeen < 45000)
+      .map((pid) => ({ pid, name: String(ps[pid].name || ''), icon: ps[pid].icon || null }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'ja') || a.pid.localeCompare(b.pid));
+  }
+
+  // ---- REST / SSE クライアント（短歌の写し） ----
+  class DeniedError extends Error {}
+  class DbClient {
+    constructor(baseUrl, key, opts) {
+      opts = opts || {};
+      this.base = String(baseUrl).replace(/\/+$/, '') + '/' + key;
+      this.fetch = opts.fetch || root.fetch.bind(root);
+      this.ES = opts.EventSource || root.EventSource;
+      this.tree = null; this.es = null; this.ready = false;
+    }
+    url(path) { return this.base + (path ? '/' + splitPath(path).join('/') : '') + '.json'; }
+    listen(onChange, onStatus) {
+      this.onChange = onChange; this.onStatus = onStatus || function () {};
+      if (this.es) this.es.close();
+      const es = new this.ES(this.url(''));
+      this.es = es;
+      this.lastEvent = Date.now();
+      const alive = () => { this.lastEvent = Date.now(); };
+      const handle = (type) => (ev) => {
+        if (es !== this.es) return;
+        alive();
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch (e) { this.onStatus('error', 'bad event: ' + ev.data); return; }
+        if (!msg) return;
+        this.tree = type === 'put' ? applyPut(this.tree, msg.path, msg.data) : applyPatch(this.tree, msg.path, msg.data);
+        const first = type === 'put' && msg.path === '/';
+        if (first) this.ready = true;
+        onChange(this.tree);
+        if (first) this.onStatus('connected');
+      };
+      es.addEventListener('put', handle('put'));
+      es.addEventListener('patch', handle('patch'));
+      es.addEventListener('keep-alive', alive);
+      es.addEventListener('cancel', () => { es.close(); this.onStatus('denied'); });
+      es.addEventListener('auth_revoked', () => { es.close(); this.onStatus('denied'); });
+      es.onerror = () => {
+        if (es !== this.es) return;
+        if (es.readyState !== 2) { this.onStatus('reconnecting'); return; }
+        this.get('').then(
+          () => { this.onStatus('reconnecting'); setTimeout(() => this.ensureOpen(), 3000); },
+          (e) => {
+            if (e instanceof DeniedError) this.onStatus('denied');
+            else { this.onStatus('reconnecting', e.message); setTimeout(() => this.ensureOpen(), 5000); }
+          });
+      };
+    }
+    close() { if (this.es) this.es.close(); this.onChange = null; }
+    ensureOpen(maxSilenceMs) {
+      if (!this.es || !this.onChange) return;
+      const silent = maxSilenceMs && Date.now() - this.lastEvent > maxSilenceMs;
+      if (this.es.readyState === 2 || silent) this.listen(this.onChange, this.onStatus);
+    }
+    async send(method, path, value) {
+      const res = await this.fetch(this.url(path), { method, body: value === undefined ? undefined : JSON.stringify(value) });
+      if (res.status === 401 || res.status === 403) throw new DeniedError(method + ' ' + path + ' denied');
+      if (!res.ok) throw new Error(method + ' ' + path + ' → ' + res.status + ' ' + (await res.text()));
+      return res.json();
+    }
+    get(path) { return this.send('GET', path); }
+    put(path, value) { return this.send('PUT', path, value); }
+    patch(path, value) { return this.send('PATCH', path, value); }
+    remove(path) { return this.send('DELETE', path); }
+  }
+
+  // ---- 操作の道具 ----
+  const SERVER_TIME = { '.sv': 'timestamp' };
+  const ignoreDenied = (e) => { if (!(e instanceof DeniedError)) throw e; return false; };
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  const api = { FAMILY_SALT, SERVER_TIME, familyKey, applyPut, applyPatch, asArray, seq, onlinePlayers, DbClient, DeniedError, ignoreDenied, newId };
+  if (isNode) module.exports = api;
+  else root.FAMNET = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>/* 面白い事をyeah: ゲーム本体（ルール・進行）。tools/new_game.cjs が作った雛形。ここにゲームを書いていく。
+ * ブラウザでは window.GAME、Node では module.exports。 */
+(function (root) {
+  'use strict';
+  const isNode = typeof module !== 'undefined' && module.exports;
+  const ID = 'yeah'; // Firebase 上の置き場所 {家族キー}/yeah （台帳 games.json の id と同じ）
+
+  /**
+   * Firebase ルール（{家族キー}/yeah の部分）。共通の道具（ゲーム仕様書/tools/make_rules.cjs）が全ゲーム分にまとめる。
+   * 雛形はロビー（presence・settings・current・tables）だけ。ゲームの記録を足したら、ここに書き込みの条件を足す。
+   */
+  function rules(fk) {
+    const base = fk + '/' + ID;
+    return {
+      presence: {
+        $pid: {
+          '.write': true,
+          '.validate': "newData.hasChildren(['name','lastSeen']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('lastSeen').isNumber() && (!newData.child('icon').exists() || (newData.child('icon').isString() && newData.child('icon').val().length <= 20))",
+        },
+      },
+      settings: { '.write': true },
+      current: {
+        '.write': '!data.exists() || !newData.exists()',
+        '.validate': "newData.isString() && root.child('" + base + "/tables/' + newData.val() + '/meta').exists()",
+      },
+      tables: {
+        $tid: {
+          '.write': '!newData.exists()',
+          meta: { '.write': '!data.exists()', '.validate': "newData.hasChildren(['players','createdAt']) && newData.child('createdAt').val() === now" },
+          $other: { '.validate': false },
+        },
+      },
+      $other: { '.validate': false },
+    };
+  }
+
+  const api = { ID, rules };
+  if (isNode) module.exports = api;
+  else root.GAME = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function () {
+  'use strict';
+  // 雛形: 名前と合言葉（全ゲーム共通）→ ロビー（いま開いている家族の一覧）。ゲーム本体はここから作る。
+  const DB_URL = 'https://kama-fam-games-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const VERSION = 'v0.1.0';
+  const F = window.FAMNET, G = window.GAME, ICONS = window.TU_ICONS || [];
+  const LS = { pid: 'tu.pid', name: 'tu.name', icon: 'tu.icon', pass: 'tu.pass' }; // 全ゲーム共通
+  const S = { db: null, tree: null, offset: 0 };
+  const app = document.getElementById('app');
+  document.getElementById('ver').textContent = VERSION;
+
+  function h(tag, attrs) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (k === 'text') e.textContent = v;
+      else if (k === 'class') e.className = v;
+      else e.setAttribute(k, v);
+    }
+    for (const c of Array.prototype.slice.call(arguments, 2)) if (c != null) e.append(c);
+    return e;
+  }
+  const status = (t) => { document.getElementById('st').textContent = t; };
+  function pid() {
+    let p = localStorage.getItem(LS.pid);
+    if (!p) { const a = new Uint32Array(3); crypto.getRandomValues(a); p = 'p' + Array.from(a, (x) => x.toString(36)).join(''); localStorage.setItem(LS.pid, p); }
+    return p;
+  }
+  const iconSvg = (id) => { const i = ICONS.find((x) => x.id === id); return i ? i.svg : ''; };
+
+  function profile() {
+    const name = h('input', { maxlength: 12, value: localStorage.getItem(LS.name) || '' });
+    const pass = h('input', { type: 'password', value: localStorage.getItem(LS.pass) || '' });
+    app.replaceChildren(h('div', { class: 'card' },
+      h('label', { text: '名前' }), name,
+      h('label', { text: '家族の合言葉' }), pass,
+      h('button', { text: 'はじめる', onclick: () => {
+        if (!name.value.trim() || !pass.value.trim()) return;
+        localStorage.setItem(LS.name, name.value.trim()); localStorage.setItem(LS.pass, pass.value.trim());
+        connect();
+      } })));
+  }
+
+  async function connect() {
+    const fk = await F.familyKey(localStorage.getItem(LS.pass));
+    S.db = new F.DbClient(DB_URL, fk + '/' + G.ID);
+    S.db.listen((tree) => { S.tree = tree; render(); }, (st) => status(st === 'connected' ? '' : st === 'denied' ? '合言葉が違うか、ルールが未設定' : 'つなぎ直し中…'));
+    beat(); setInterval(beat, 15000); setInterval(render, 5000); // 抜けた人を一覧から外す
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { S.db.ensureOpen(30000); beat(); } });
+    render();
+  }
+
+  async function beat() {
+    const v = { name: localStorage.getItem(LS.name), lastSeen: F.SERVER_TIME };
+    const icon = localStorage.getItem(LS.icon); if (icon) v.icon = icon;
+    try {
+      const t0 = Date.now();
+      const saved = await S.db.put('presence/' + pid(), v);
+      if (saved && typeof saved.lastSeen === 'number') S.offset = saved.lastSeen - (t0 + Date.now()) / 2; // サーバー時刻とのずれ
+    } catch (e) {
+      if (e instanceof F.DeniedError) status('書き込みが拒否されました（Firebase のルールを貼り直してください）');
+      else console.warn('presence', e);
+    }
+  }
+
+  function render() {
+    const online = F.onlinePlayers(S.tree, Date.now(), S.offset);
+    const list = h('ul', { class: 'online' });
+    for (const p of online) {
+      const ic = h('span', { class: 'ic' }); ic.innerHTML = iconSvg(p.icon);
+      list.append(h('li', null, ic, h('span', { text: p.name + (p.pid === pid() ? '（あなた）' : '') })));
+    }
+    app.replaceChildren(
+      h('div', { class: 'card' }, h('b', { text: 'いまいる家族 ' + online.length + '人' }), list),
+      h('div', { class: 'card' }, h('p', { class: 'st', text: 'ゲーム本体はこれから作ります。' })));
+  }
+
+  if (localStorage.getItem(LS.name) && localStorage.getItem(LS.pass)) connect(); else profile();
+})();
+</script>
+</body>
+</html>
