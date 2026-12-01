@@ -3,30 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1d18">
 <title>面白い事をyeah</title>
 <style>
-:root { --bg: #f6f3ee; --ink: #2b2622; --sub: #7a6f66; --acc: #b8442e; }
+:root {
+  --washi: #f4ead5; --sumi: #2a1d18; --shu: #c8402a; --shu2: #8a2a1a; --murasaki: #5b3a8c; --kin: #d9a441; --kin2: #f0c05a;
+  --kami: #fffdf6; --waku: #d9c9a8; --line2: #e2d4b5; --sub: #5a4a36; --sub2: #e8dcc0;
+  --head: "Hiragino Sans", "Hiragino Kaku Gothic StdN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --body: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+}
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
-header.top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fff; border-bottom: 1px solid #e5ded5; }
-header.top a.home { text-decoration: none; font-size: 22px; }
-header.top b { font-size: 17px; }
-main { max-width: 560px; margin: 0 auto; padding: 16px; }
-.card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-label { display: block; margin: 10px 0 4px; font-size: 14px; color: var(--sub); }
-input { width: 100%; font-size: 17px; padding: 10px; border: 1px solid #d8d0c6; border-radius: 10px; }
-button { font-size: 17px; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--acc); color: #fff; margin-top: 12px; width: 100%; }
-ul.online { list-style: none; padding: 0; margin: 0; }
-ul.online li { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
-ul.online li .ic { width: 32px; height: 32px; }
-.st { font-size: 13px; color: var(--sub); }
-footer { text-align: center; font-size: 12px; color: var(--sub); padding: 20px; }
+html, body { margin: 0; background: var(--washi); color: var(--sumi); font-family: var(--body); -webkit-text-size-adjust: 100%; }
+body.dark { background: var(--sumi); }
+button, input, textarea { font-family: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+#app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+#app.dark { background: var(--sumi); color: var(--washi); }
+.maku { height: 18px; background: repeating-linear-gradient(90deg, #1b1b1b 0 26px, #c8662a 26px 52px, #2f6b4f 52px 78px); }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; gap: 8px; }
+.bar .rt, .bar .lt { display: flex; gap: 6px; align-items: center; }
+.icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--waku); background: var(--kami); font-size: 19px; text-decoration: none; display: flex; align-items: center; justify-content: center; color: var(--sumi); }
+.dark .icon-btn { background: transparent; border-color: #4a372d; color: var(--washi); }
+.pill { font-weight: 900; font-size: 15px; background: var(--sumi); color: var(--washi); padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
+.dark .pill { background: var(--washi); color: var(--sumi); }
+.pill.koto { background: var(--murasaki); color: #fff; }
+.head { font-family: var(--head); font-weight: 900; }
+.big { font-family: var(--head); font-weight: 900; color: var(--shu); }
+main { padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1; }
+.foot { padding: 14px 20px 24px; border-top: 2px solid var(--waku); display: flex; flex-direction: column; gap: 10px; }
+.dark .foot { border-color: #4a372d; }
+.note { font-size: 13px; font-weight: 700; color: var(--sub); }
+.dark .note { color: var(--sub2); }
+.center { text-align: center; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.btn { height: 60px; border: 0; border-radius: 14px; background: var(--shu); color: #fff; font-family: var(--head); font-weight: 900; font-size: 21px; box-shadow: 0 5px 0 var(--shu2); width: 100%; }
+.btn.sub { height: 54px; background: transparent; color: var(--sumi); border: 3px solid var(--sumi); box-shadow: none; font-size: 17px; }
+.dark .btn.sub { color: var(--kin2); border-color: var(--kin2); }
+.btn.sm { height: 46px; font-size: 16px; }
+.link { background: none; border: 0; color: var(--sub); font-size: 14px; font-weight: 700; padding: 12px; text-decoration: underline; min-height: 44px; }
+.dark .link { color: var(--sub2); }
+.navs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.navs button { height: 52px; border: 0; border-radius: 12px; font-weight: 900; font-size: 16px; color: #fff; background: var(--murasaki); }
+.navs button.k { background: var(--sumi); color: var(--washi); }
+.card { background: var(--kami); border: 3px solid var(--sumi); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.card .cap { font-size: 13px; font-weight: 900; color: var(--shu); letter-spacing: 3px; }
+.paper { background: var(--kami); color: var(--sumi); border: 3px solid var(--sumi); border-top-width: 14px; border-radius: 4px; padding: 22px 20px 24px; box-shadow: 6px 6px 0 var(--sumi); display: flex; flex-direction: column; gap: 12px; }
+.paper .odai { font-family: var(--head); font-weight: 900; font-size: 26px; line-height: 1.4; word-break: break-all; }
+.lot { display: inline-block; border: 3px dashed var(--shu); border-radius: 10px; padding: 2px 10px; background: #fdeee6; margin: 2px 0; }
+.lot.l2 { border-color: var(--murasaki); background: #efe8f7; }
+.lot .k { display: block; font-size: 11px; font-weight: 700; color: var(--shu); font-family: var(--body); }
+.lot.l2 .k { color: var(--murasaki); }
+.hole { color: var(--shu); }
+.people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.people.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.people li { background: var(--kami); border: 2px solid var(--waku); border-radius: 8px; padding: 7px 4px; text-align: center; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; overflow: hidden; }
+.people li.me { border-color: var(--shu); }
+.people li.oya, .people li.done { background: var(--sumi); color: var(--washi); border-color: var(--sumi); }
+.people li.done { background: var(--murasaki); border-color: var(--murasaki); color: #fff; }
+.people li.wait { border-style: dashed; border-color: #8a7a5c; }
+.people .ic { width: 22px; height: 22px; }
+.seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.seg button { height: 44px; border: 2px solid var(--sumi); border-radius: 10px; background: var(--kami); color: var(--sumi); font-weight: 900; font-size: 15px; }
+.seg button.on { background: var(--murasaki); border-color: var(--murasaki); color: #fff; }
+.set { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; border-top: 2px solid var(--line2); padding-top: 8px; font-size: 16px; font-weight: 700; }
+.set input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--murasaki); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--washi); border: 2px solid var(--waku); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; font-weight: 700; }
+.chip.def { padding-right: 12px; }
+.chip button { width: 32px; height: 32px; border: 0; background: none; font-size: 16px; }
+.inrow { display: flex; gap: 8px; }
+.in { height: 52px; width: 100%; border: 3px solid var(--sumi); border-radius: 12px; background: var(--kami); padding: 0 14px; font-weight: 700; font-size: 19px; color: var(--sumi); min-width: 0; }
+.in.ans { border-color: var(--murasaki); }
+textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; font-size: 21px; }
+.field { font-size: 15px; font-weight: 900; display: block; margin-bottom: 4px; }
+.timebar { margin: 0 20px; height: 10px; background: var(--line2); border-radius: 999px; overflow: hidden; }
+.timebar i { display: block; height: 100%; background: var(--shu); }
+.dark .timebar { background: #4a372d; }
+.left { font-family: var(--head); font-weight: 900; font-size: 21px; color: var(--shu); }
+.dark .left { color: var(--kin2); }
+.count { font-family: var(--head); font-weight: 900; font-size: 52px; color: var(--shu); line-height: 1; }
+.koto-box { background: var(--sumi); color: var(--washi); border-radius: 12px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 6px; }
+.koto-box .k { font-size: 12px; font-weight: 900; color: var(--kin2); letter-spacing: 3px; }
+.koto-box .yomi { font-size: 13px; font-weight: 700; color: var(--sub2); }
+.koto-box .orig { font-family: var(--head); font-weight: 900; font-size: 28px; line-height: 1.3; }
+.koto-box .mean { font-size: 17px; font-weight: 700; line-height: 1.6; }
+.stage { background: var(--kami); color: var(--sumi); border-top: 16px solid var(--shu); border-radius: 4px; padding: 40px 22px 44px; box-shadow: 0 10px 0 #120b08; display: flex; flex-direction: column; gap: 18px; align-items: center; animation: mekuri .45s ease-out; }
+.stage .a { font-family: var(--head); font-weight: 900; font-size: 34px; line-height: 1.45; text-align: center; word-break: break-all; }
+@keyframes mekuri { from { transform: rotateX(70deg); opacity: .2; } to { transform: none; opacity: 1; } }
+.stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.stamps button { height: 52px; border: 2px solid var(--kin2); border-radius: 12px; background: transparent; color: var(--kin2); font-weight: 900; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.stamps button.on { background: var(--kin2); color: var(--sumi); }
+.stamps button small { font-size: 11px; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { min-height: 62px; display: flex; align-items: center; gap: 12px; text-align: left; border: 3px solid var(--waku); border-radius: 12px; background: var(--kami); padding: 10px 14px; font-weight: 700; font-size: 18px; color: var(--sumi); width: 100%; }
+.opt .z { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px dashed #8a7a5c; display: flex; align-items: center; justify-content: center; font-family: var(--head); font-weight: 900; font-size: 14px; }
+.opt.first { border-color: var(--shu); background: #fdeee6; } .opt.first .z { background: var(--shu); color: #fff; border: 0; }
+.opt.second { border-color: var(--murasaki); background: #efe8f7; } .opt.second .z { background: var(--murasaki); color: #fff; border: 0; }
+.res { display: flex; align-items: center; gap: 10px; background: var(--kami); border: 2px solid var(--waku); border-radius: 12px; padding: 8px 10px 8px 12px; }
+.res .l { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.res .a { font-weight: 900; font-size: 16px; line-height: 1.35; word-break: break-all; }
+.res .who { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--sub); flex-wrap: wrap; }
+.zs { display: inline-flex; gap: 2px; flex-wrap: wrap; }
+.zs span { width: 14px; height: 9px; border-radius: 3px; background: var(--murasaki); border-bottom: 2px solid var(--kin); animation: zpop .3s ease-out backwards; }
+@keyframes zpop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.res .pts { flex: none; width: 46px; text-align: right; font-family: var(--head); font-weight: 900; font-size: 22px; color: var(--shu); }
+.res .hb { flex: none; width: 82px; min-height: 44px; border: 2px solid #b8862b; border-radius: 10px; background: var(--kami); color: var(--sumi); font-weight: 900; font-size: 12px; line-height: 1.2; }
+.res .hb.on { background: var(--kin2); }
+.res .hb.made { background: var(--kin); color: #fff; border-color: var(--kin); }
+.res .mine { flex: none; width: 82px; text-align: center; font-size: 12px; font-weight: 700; color: var(--sub); }
+.stacks { display: grid; gap: 6px; align-items: end; min-height: 180px; border-bottom: 4px solid var(--washi); padding: 0 4px; }
+.stacks .col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.stacks .n { font-family: var(--head); font-weight: 900; font-size: 17px; color: var(--kin2); }
+.stacks .pile { display: flex; flex-direction: column-reverse; gap: 2px; width: 100%; }
+.stacks .pile span { height: 9px; border-radius: 5px; background: #7a52b3; border-bottom: 2px solid var(--kin); animation: zpop .3s ease-out backwards; }
+.names { display: grid; gap: 6px; padding: 0 4px; }
+.names div { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 900; text-align: center; word-break: break-all; }
+.names small { color: var(--sub2); font-weight: 700; }
+.hallcard { background: var(--kami); color: var(--sumi); border: 4px solid var(--kin); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+.hallcard .o { font-size: 13px; font-weight: 700; color: var(--sub); line-height: 1.4; }
+.hallcard .a { font-family: var(--head); font-weight: 900; font-size: 20px; line-height: 1.4; word-break: break-all; }
+.hallcard .m { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.hallcard .del { flex: none; width: 64px; height: 44px; border: 2px solid var(--shu2); border-radius: 10px; background: transparent; color: var(--shu2); font-weight: 900; font-size: 14px; }
+.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tabs button { height: 44px; border: 2px solid var(--kin2); border-radius: 10px; background: transparent; color: var(--kin2); font-weight: 900; font-size: 15px; }
+.tabs button.on { background: var(--kin2); color: var(--sumi); }
+.qopts { display: flex; flex-direction: column; gap: 10px; }
+.qopts button { min-height: 58px; border: 2px solid var(--kin2); border-radius: 12px; background: transparent; color: var(--washi); font-weight: 900; font-size: 19px; }
+.qopts button.on { background: var(--kin2); color: var(--sumi); }
+.qopts button.right { background: #2f6b4f; border-color: #2f6b4f; color: #fff; }
+.quiz { background: var(--kami); border: 2px solid var(--waku); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; color: var(--sumi); }
+.quiz .qh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.quiz .q { font-family: var(--head); font-weight: 900; font-size: 22px; text-align: center; margin: 4px 0; }
+.quiz .qo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quiz .qo button { background: #fff; border: 2px solid var(--waku); border-radius: 10px; font-size: 19px; padding: 10px 4px; min-height: 56px; font-weight: 700; color: var(--sumi); }
+.quiz .qo.kanji button { font-size: 30px; }
+.quiz .qo.unit button { font-size: 15px; }
+.quiz .qo button.right { background: #e3f1e8; border-color: #2f6b4f; }
+.quiz .qo button.wrong { background: #fdeee6; border-color: var(--shu); }
+.quiz .qt { display: flex; gap: 6px; }
+.quiz .qt button { flex: 1; height: 40px; border: 2px solid var(--sumi); border-radius: 10px; background: var(--kami); font-weight: 900; color: var(--sumi); }
+.quiz .qt button.on { background: var(--sumi); color: var(--washi); }
+.quiz .v { text-align: center; font-weight: 900; min-height: 1.4em; }
+.icons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.icons button { background: var(--kami); border: 2px solid var(--waku); border-radius: 12px; font-size: 11px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; color: var(--sumi); }
+.icons button.on { border-color: var(--shu); border-width: 3px; }
+.icons .ic { width: 44px; height: 44px; }
+.ic { display: inline-block; flex-shrink: 0; }
+.ic svg { width: 100%; height: 100%; display: block; }
+.err { color: var(--shu); font-size: 14px; font-weight: 700; min-height: 1em; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.item { background: var(--kami); border: 2px solid var(--waku); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; }
+.item small { display: block; color: var(--sub); font-size: 12px; }
+.item button { flex: none; height: 44px; padding: 0 12px; border: 2px solid var(--shu2); border-radius: 10px; background: transparent; color: var(--shu2); font-weight: 900; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--sumi); color: var(--washi); padding: 10px 16px; border-radius: 20px; font-size: 14px; font-weight: 700; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 60; max-width: 90vw; }
+#toast.show { opacity: 1; }
+#toast.bad { background: var(--shu); }
+#conn { font-size: 11px; color: var(--sub); text-align: center; padding: 6px; }
+@media (prefers-reduced-motion: reduce) { .stage, .zs span, .stacks .pile span { animation: none; } }
 </style>
 </head>
 <body>
-<header class="top"><a class="home" href="/" title="ホームへ">🏠</a><b>🪭 面白い事をyeah</b><span class="st" id="st"></span></header>
-<main id="app"></main>
-<footer id="ver"></footer>
+<div id="app"></div>
+<div id="toast"></div>
 <script>/*__ICONS__*/</script>
 <script>/*__FAMNET__*/</script>
 <script>/*__KANJI__*/</script>
@@ -38,82 +177,937 @@ footer { text-align: center; font-size: 12px; color: var(--sub); padding: 20px; 
 <script>
 (function () {
   'use strict';
-  // 雛形: 名前と合言葉（全ゲーム共通）→ ロビー（いま開いている家族の一覧）。ゲーム本体はここから作る。
+  // ======== 設定 ========
   const DB_URL = 'https://kama-fam-games-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const VERSION = 'v0.1.0';
-  const F = window.FAMNET, G = window.GAME, ICONS = window.TU_ICONS || [];
-  const LS = { pid: 'tu.pid', name: 'tu.name', icon: 'tu.icon', pass: 'tu.pass' }; // 全ゲーム共通
-  const S = { db: null, tree: null, offset: 0 };
+  const VERSION = 'v1.0.0';
+  const HOME_URL = '/';
+  // =====================
+  const F = window.FAMNET, E = window.YEN, G = window.GAME, O = window.YOD, Q = window.WAITQUIZ, D = window.YEAH_ODAI;
+  const KANJI = window.TU_KANJI || null;
+  const PASS_MIN = 12;
+  const LS = { pid: 'tu.pid', name: 'tu.name', icon: 'tu.icon', pass: 'tu.pass', sound: 'yeah.sound', quiz: 'tu.quiz' }; // 名前・アイコン・合言葉は全ゲーム共通
+  const ICONS = window.TU_ICONS || [];
+  const STAMPS = ['うまい', 'わらった', 'えー', 'ずるい'];
+  const MODE_NAME = { normal: 'ふつう', koto: 'ことわざ', mix: 'まぜこぜ' };
   const app = document.getElementById('app');
-  document.getElementById('ver').textContent = VERSION;
+  const params = new URLSearchParams(location.search);
 
+  // ---- 小道具 ----
   function h(tag, attrs) {
-    const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs || {})) {
-      if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-      else if (k === 'text') e.textContent = v;
-      else if (k === 'class') e.className = v;
-      else e.setAttribute(k, v);
+    const el = document.createElement(tag);
+    for (const k in (attrs || {})) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
     }
-    for (const c of Array.prototype.slice.call(arguments, 2)) if (c != null) e.append(c);
-    return e;
+    for (let i = 2; i < arguments.length; i++) {
+      const c = arguments[i];
+      if (c == null || c === false) continue;
+      (Array.isArray(c) ? c : [c]).forEach((x) => x != null && x !== false && el.append(x.nodeType ? x : document.createTextNode(String(x))));
+    }
+    return el;
   }
-  const status = (t) => { document.getElementById('st').textContent = t; };
+  const put = (el, ...xs) => { el.append(...xs.flat().filter((x) => x != null && x !== false)); return el; };
+  const iconById = (id) => ICONS.find((x) => x.id === id) || null;
+  function iconEl(id, size) {
+    const ic = iconById(id);
+    const el = h('span', { class: 'ic' });
+    el.style.width = el.style.height = (size || 22) + 'px';
+    if (ic) el.innerHTML = ic.svg; // 自前の定数 SVG のみ
+    return el;
+  }
+  let toastTimer;
+  function toast(msg, bad) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'show' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, bad ? 6000 : 2500);
+  }
+  function fail(e) { console.error(e); toast('エラー: ' + (e && e.message ? e.message : e), true); }
+  const isLocal = (host) => host === 'localhost' || host === '127.0.0.1';
+  function resolveDbUrl() {
+    const o = params.get('db');
+    if (o) {
+      let ok = false;
+      try { ok = isLocal(location.hostname) && isLocal(new URL(o).hostname); } catch (e) { ok = false; }
+      if (ok) return o;
+      console.warn('?db= は localhost でのみ有効です。無視しました');
+    }
+    return DB_URL;
+  }
   function pid() {
     let p = localStorage.getItem(LS.pid);
     if (!p) { const a = new Uint32Array(3); crypto.getRandomValues(a); p = 'p' + Array.from(a, (x) => x.toString(36)).join(''); localStorage.setItem(LS.pid, p); }
     return p;
   }
-  const iconSvg = (id) => { const i = ICONS.find((x) => x.id === id); return i ? i.svg : ''; };
+  function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
 
-  function profile() {
-    const name = h('input', { maxlength: 12, value: localStorage.getItem(LS.name) || '' });
-    const pass = h('input', { type: 'password', value: localStorage.getItem(LS.pass) || '' });
-    app.replaceChildren(h('div', { class: 'card' },
-      h('label', { text: '名前' }), name,
-      h('label', { text: '家族の合言葉' }), pass,
-      h('button', { text: 'はじめる', onclick: () => {
-        if (!name.value.trim() || !pass.value.trim()) return;
-        localStorage.setItem(LS.name, name.value.trim()); localStorage.setItem(LS.pass, pass.value.trim());
-        connect();
-      } })));
+  // ---- 状態 ----
+  const S = {
+    me: pid(), name: localStorage.getItem(LS.name) || '', icon: localStorage.getItem(LS.icon) || '',
+    pass: localStorage.getItem(LS.pass) || '', sound: localStorage.getItem(LS.sound) !== 'off',
+    db: null, tree: null, offset: 0, conn: 'connecting',
+    view: { table: null, st: null, verMismatch: false },
+    busy: {}, screenKey: '', update: null, tick: null, joinMsg: '', editing: false, page: null, hallSort: 'new',
+    draft: {}, editAnswer: {}, pick: {}, fired: {}, toTries: {},
+    quiz: { mode: localStorage.getItem(LS.quiz) || 'kanji', q: null, chosen: null, stats: {} },
+  };
+  if (!iconById(S.icon) && ICONS.length) { S.icon = ICONS[Math.floor(Math.random() * ICONS.length)].id; localStorage.setItem(LS.icon, S.icon); }
+  if (location.hash.length > 1) {
+    let p = '';
+    try { p = decodeURIComponent(location.hash.slice(1)).trim(); } catch (e) { S.joinMsg = '招待リンクが壊れています'; }
+    if (p && p.length >= PASS_MIN) { localStorage.setItem(LS.pass, p); S.pass = p; }
+    history.replaceState(null, '', location.pathname + location.search);
   }
+  const serverNow = () => Date.now() + S.offset;
 
-  async function connect() {
-    const fk = await F.familyKey(localStorage.getItem(LS.pass));
-    S.db = new F.DbClient(DB_URL, fk + '/' + G.ID);
-    S.db.listen((tree) => { S.tree = tree; render(); }, (st) => status(st === 'connected' ? '' : st === 'denied' ? '合言葉が違うか、ルールが未設定' : 'つなぎ直し中…'));
-    beat(); setInterval(beat, 15000); setInterval(render, 5000); // 抜けた人を一覧から外す
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { S.db.ensureOpen(30000); beat(); } });
-    render();
-  }
-
-  async function beat() {
-    const v = { name: localStorage.getItem(LS.name), lastSeen: F.SERVER_TIME };
-    const icon = localStorage.getItem(LS.icon); if (icon) v.icon = icon;
+  // ======== 音（WebAudio で合成。iPhone は最初のタップで有効にする） ========
+  let AC = null;
+  function audio() {
+    if (!S.sound) return null;
     try {
-      const t0 = Date.now();
-      const saved = await S.db.put('presence/' + pid(), v);
-      if (saved && typeof saved.lastSeen === 'number') S.offset = saved.lastSeen - (t0 + Date.now()) / 2; // サーバー時刻とのずれ
-    } catch (e) {
-      if (e instanceof F.DeniedError) status('書き込みが拒否されました（Firebase のルールを貼り直してください）');
-      else console.warn('presence', e);
-    }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!AC) AC = new Ctx();
+      if (AC.state === 'suspended') AC.resume();
+      return AC;
+    } catch (e) { console.warn('音を出せません', e); return null; }
   }
+  document.addEventListener('pointerdown', () => { if (S.sound) audio(); }, { passive: true });
+  function tone(freq, dur, when, type, vol) {
+    const ac = audio(); if (!ac) return;
+    const t = ac.currentTime + (when || 0);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const SFX = {
+    taiko() { // 太鼓: 低い音が下がる
+      const ac = audio(); if (!ac) return;
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.35);
+      g.gain.setValueAtTime(0.8, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.45);
+    },
+    tick: (last) => tone(last ? 1320 : 880, 0.1, 0, 'square', 0.12),
+    lot() { for (let i = 0; i < 10; i++) tone(600 + i * 40, 0.05, i * 0.12, 'square', 0.08); tone(1200, 0.25, 1.25, 'triangle', 0.25); },
+    zabuton() { tone(330, 0.12, 0, 'triangle', 0.2); tone(440, 0.12, 0.1, 'triangle', 0.2); },
+    fanfare() { [[523, 0], [659, 0.15], [784, 0.3], [1047, 0.45], [784, 0.7], [1047, 0.85]].forEach(([f, w]) => tone(f, 0.3, w, 'triangle', 0.25)); },
+  };
+  function once(key, fn) { if (S.fired[key]) return; S.fired[key] = true; try { fn(); } catch (e) { console.warn(e); } }
+
+  // ======== 画面の切り替え ========
+  function show(key, build, dark) {
+    if (key === S.screenKey) { if (S.update) S.update(); return; }
+    S.screenKey = key;
+    S.tick = null;
+    app.replaceChildren();
+    app.className = dark ? 'dark' : '';
+    if (document.body && document.body.classList) document.body.classList.toggle('dark', !!dark);
+    window.scrollTo && window.scrollTo(0, 0);
+    S.update = build(app) || null;
+    if (S.update) S.update();
+  }
+  const playing = () => { const v = S.view; return v.table && v.st && v.st.phase !== 'final' && v.st.P[v.st.round].includes(S.me); };
+  function topBar(left) {
+    const snd = h('button', { class: 'icon-btn', 'aria-label': '音のオン・オフ', onclick: () => {
+      S.sound = !S.sound; localStorage.setItem(LS.sound, S.sound ? 'on' : 'off');
+      snd.textContent = S.sound ? '🔊' : '🔇';
+      if (S.sound) { audio(); tone(880, 0.1); }
+    } }, S.sound ? '🔊' : '🔇');
+    return [h('div', { class: 'maku', 'aria-hidden': 'true' }),
+      h('div', { class: 'bar' },
+        h('div', { class: 'lt' }, h('a', { class: 'icon-btn home', href: HOME_URL, 'aria-label': 'ホームに戻る', onclick: (e) => {
+          if (playing() && !confirm('ゲームの途中です。ホームに戻りますか？（このページに戻れば続きから遊べます）')) e.preventDefault();
+        } }, '🏠'), left || null),
+        h('div', { class: 'rt' }, snd))];
+  }
+  function connText() {
+    const m = { connecting: 'つないでいます…', connected: 'つながっています', reconnecting: 'つなぎ直しています…', error: '通信エラー' };
+    return (m[S.conn] || '') + ' · ' + VERSION;
+  }
+  const connLine = () => h('div', { id: 'conn', text: connText() });
+  /** ボタンの処理。同じ種類（key）の二度押しだけを防ぐ */
+  async function act(fn, key) {
+    key = key || 'main';
+    if (S.busy[key]) return;
+    S.busy[key] = true;
+    try { return await fn(); } catch (e) { fail(e); } finally { S.busy[key] = false; }
+  }
+  const nameOf = (st, p) => (p === S.me ? 'あなた' : String(st.names[p] || '？'));
+  const realName = (st, p) => String(st.names[p] || '？');
+  const roundOf = (table, st) => table.meta.rounds[st.round];
+  const kotoOf = (round) => (round && round.kind === 'koto' ? D.kotowaza.items[round.koto] : null);
+  const odaiText = (round) => (round.kind === 'koto' ? round.parts.map((p) => p.s).join('') : round.text);
 
   function render() {
-    const online = F.onlinePlayers(S.tree, Date.now(), S.offset);
-    const list = h('ul', { class: 'online' });
-    for (const p of online) {
-      const ic = h('span', { class: 'ic' }); ic.innerHTML = iconSvg(p.icon);
-      list.append(h('li', null, ic, h('span', { text: p.name + (p.pid === pid() ? '（あなた）' : '') })));
-    }
-    app.replaceChildren(
-      h('div', { class: 'card' }, h('b', { text: 'いまいる家族 ' + online.length + '人' }), list),
-      h('div', { class: 'card' }, h('p', { class: 'st', text: 'ゲーム本体はこれから作ります。' })));
+    if (!S.name || !S.pass || S.editing) return renderProfile();
+    if (S.page === 'hall') return renderHall();
+    if (S.page === 'custom') return renderCustom();
+    if (!S.db) { connect().catch(fail); return show('loading', (root) => { put(root, topBar(), h('main', null, h('p', { class: 'note center', text: 'つないでいます…' }))); return null; }); }
+    if (!S.db.ready) return show('loading2', (root) => { put(root, topBar(), h('main', null, h('p', { class: 'note center', text: 'つないでいます…' }), connLine())); return () => { const c = document.getElementById('conn'); if (c) c.textContent = connText(); }; });
+    const { table, st, verMismatch } = S.view;
+    if (!table) return renderLobby();
+    if (verMismatch) return renderVersion();
+    if (st.stopped) return renderStopped(table, st);
+    if (st.phase === 'final') return renderFinal(table, st);
+    if (!st.P[st.round].includes(S.me)) return renderWatch(table, st);
+    if (st.phase === 'odai') return renderOdai(table, st);
+    if (st.phase === 'answer') return renderAnswer(table, st);
+    if (st.phase === 'reveal') return renderReveal(table, st);
+    if (st.phase === 'vote') return renderVote(table, st);
+    if (st.phase === 'result') return renderResult(table, st);
+    return renderQuiz(table, st);
+  }
+  const goPage = (p) => { S.page = p; S.screenKey = ''; render(); };
+
+  // ======== 入口（名前・アイコン・合言葉は全ゲーム共通） ========
+  function renderProfile() {
+    show('profile', (root) => {
+      const first = !S.name || !S.pass;
+      const nameIn = h('input', { class: 'in', type: 'text', value: S.name, maxlength: 12, placeholder: '例：おばあちゃん', autocomplete: 'nickname' });
+      const passIn = S.pass ? null : h('input', { class: 'in', type: 'text', placeholder: 'ほかの家族ゲームと同じ合言葉', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+      const err = h('div', { class: 'err' });
+      let icon = S.icon;
+      const grid = h('div', { class: 'icons' });
+      const paint = () => grid.replaceChildren(...ICONS.map((ic) => h('button', { class: ic.id === icon ? 'on' : null, onclick: () => { icon = ic.id; paint(); } }, iconEl(ic.id, 44), ic.name)));
+      paint();
+      const save = () => {
+        const name = nameIn.value.trim().slice(0, 12);
+        if (!name) { err.textContent = 'なまえを入れてください'; return false; }
+        if (passIn) {
+          const p = passIn.value.trim();
+          if (p.length < PASS_MIN) { err.textContent = '合言葉は ' + PASS_MIN + ' 文字以上です。招待リンクから開くのが簡単です'; return false; }
+          S.pass = p; localStorage.setItem(LS.pass, p);
+        }
+        S.name = name; localStorage.setItem(LS.name, name);
+        S.icon = icon; localStorage.setItem(LS.icon, icon);
+        S.joinMsg = ''; S.editing = false;
+        audio();
+        if (S.db) heartbeat();
+        return true;
+      };
+      const go = (page) => { if (!save()) return; S.page = page || null; S.screenKey = ''; if (S.db) render(); else connect().catch(fail); };
+      put(root, topBar(),
+        h('main', null,
+          first ? h('div', { class: 'center', style: 'display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px' },
+            h('div', { style: 'font-size:14px;font-weight:900;letter-spacing:4px;color:var(--shu)', text: '家族でわらう大喜利' }),
+            h('div', { class: 'head', style: 'font-size:42px;line-height:1.2' }, '面白い事を', h('br'), h('span', { style: 'color:var(--shu)', text: 'yeah' })))
+            : h('div', { class: 'head', style: 'font-size:24px', text: 'プロフィール' }),
+          h('div', null, h('label', { class: 'field', text: 'なまえ（12文字まで）' }), nameIn),
+          h('div', null, h('label', { class: 'field', text: 'アイコン' }), grid),
+          passIn ? h('div', null, h('label', { class: 'field', text: '合言葉' }), passIn) : null,
+          h('div', { class: 'err', text: S.joinMsg }), err,
+          h('button', { class: 'btn', onclick: () => go(null) }, first ? '部屋に入る' : 'これでOK'),
+          !first ? h('button', { class: 'link', onclick: () => { S.editing = false; S.screenKey = ''; render(); } }, 'やめる') : null),
+        h('div', { class: 'foot' }, h('div', { class: 'navs' },
+          h('button', { onclick: () => go('hall') }, '殿堂を見る'),
+          h('button', { class: 'k', onclick: () => go('custom') }, 'お題を追加'))));
+      return null;
+    });
   }
 
-  if (localStorage.getItem(LS.name) && localStorage.getItem(LS.pass)) connect(); else profile();
+  // ======== 接続 ========
+  async function connect() {
+    if (S.connecting) return;
+    S.connecting = true;
+    try {
+      const url = resolveDbUrl();
+      if (S.db) S.db.close();
+      const fk = await F.familyKey(S.pass);
+      S.toTries = {};
+      const db = new F.DbClient(url, fk + '/' + G.ID);
+      S.db = db; S.conn = 'connecting';
+      db.listen(onTree, (st) => {
+        if (db !== S.db) return;
+        S.conn = st;
+        if (st === 'denied') denied('合言葉が違うか、Firebase のルールにこのゲームが入っていません');
+        render();
+      });
+      heartbeat();
+      render();
+    } finally { S.connecting = false; }
+  }
+  function denied(msg) {
+    if (S.db) S.db.close();
+    S.db = null; S.tree = null;
+    S.pass = ''; localStorage.removeItem(LS.pass);
+    S.joinMsg = msg; S.screenKey = ''; S.page = null;
+  }
+  function heartbeat() {
+    if (!S.db || !S.name) return;
+    const t0 = Date.now();
+    G.Actions.presence(S.db, S.me, S.name, S.icon).then((res) => {
+      if (res && typeof res.lastSeen === 'number') S.offset = res.lastSeen - (t0 + (Date.now() - t0) / 2);
+      if (S.hbFailing) { S.hbFailing = false; toast('つながりました'); }
+    }, (e) => {
+      if (e instanceof F.DeniedError) {
+        if (S.db && S.db.ready) toast('Firebase のルールにこのゲームの部分がありません。ゲーム仕様書/firebase.rules.json を貼ってください', true);
+        return;
+      }
+      console.error(e);
+      if (!S.hbFailing) { S.hbFailing = true; toast('通信できません。電波を確認してください', true); }
+    });
+  }
+  setInterval(heartbeat, 15000);
+  setInterval(() => { if (S.db) S.db.ensureOpen(70000); }, 20000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !S.db) return;
+    S.db.ensureOpen(30000); heartbeat();
+  });
+
+  function onTree(tree) {
+    S.tree = tree;
+    try { S.view = G.derive(tree); } catch (e) { fail(e); }
+    render();
+    runDuty();
+  }
+  const online = () => F.onlinePlayers(S.tree, Date.now(), S.offset);
+  const isOnline = (p) => p === S.me || online().some((x) => x.pid === p);
+  const settings = () => G.cleanSettings(S.tree && S.tree.settings);
+
+  // ======== 誰が書いてもよい記録（時間切れ・殿堂・片付け） ========
+  let dutyBusy = false, dutyPauseUntil = 0;
+  async function runDuty() {
+    const { table, st } = S.view;
+    if (!S.db || !table || !st || dutyBusy || Date.now() < dutyPauseUntil) return;
+    const d = G.duty(S.tree, table, st, serverNow());
+    if (!d) return;
+    dutyBusy = true;
+    try {
+      const k = table.id + ':' + (d.kind === 'to' ? d.f : d.kind === 'hall' ? 'hall:' + d.r + ':' + d.author : d.kind);
+      if ((S.toTries[k] || 0) >= 3) return; // 書けたのに進まない（時計のずれ等）のは3回まで
+      if (S.toTries[k]) heartbeat();
+      let wrote;
+      if (d.kind === 'to') wrote = await G.Actions.act(S.db, table.id, d.i, { p: S.me, k: 'to', f: d.f });
+      else if (d.kind === 'hall') wrote = await G.Actions.writeHall(S.db, table.id, d.r, d.author, G.hallEntry(D, table, st, d.r, d.author));
+      else wrote = await G.Actions.cleanup(S.db, table.id);
+      if (wrote) S.toTries[k] = (S.toTries[k] || 0) + 1;
+      else dutyPauseUntil = Date.now() + 1000;
+    } catch (e) {
+      console.warn('時間切れ・殿堂の書き込みに失敗。4秒後にもう一度', e);
+      dutyPauseUntil = Date.now() + 4000;
+    } finally { dutyBusy = false; }
+  }
+  setInterval(() => { runDuty(); if (S.tick) S.tick(); }, 250);
+
+  /** 発表をめくる（番号を取り合って負けたら、場面が同じあいだだけ書き直す） */
+  async function writeNext(mark) {
+    for (let tries = 0; tries < 4; tries++) {
+      const { table, st } = S.view;
+      if (!table || !st || st.mark !== mark) return false;
+      if (await G.Actions.act(S.db, table.id, table.log.length, { p: S.me, k: 'next', f: mark })) return true;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    toast('書き込みが混み合っています。もう一度押してください', true);
+    return false;
+  }
+
+  // ======== 待合室 ========
+  function renderLobby() {
+    show('lobby', (root) => {
+      const count = h('div', { style: 'font-size:15px;font-weight:900' });
+      const list = h('ul', { class: 'people two' });
+      const modeBtns = ['normal', 'koto', 'mix'].map((m) => h('button', { onclick: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { mode: m }), 'set') }, MODE_NAME[m]));
+      const famCb = h('input', { type: 'checkbox', onchange: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { family: famCb.checked }), 'set') });
+      const chips = h('div', { class: 'chips' });
+      const guestIn = h('input', { class: 'in', type: 'text', maxlength: 12, placeholder: 'ゲストの名前' });
+      const addGuest = () => act(async () => {
+        const nm = guestIn.value.trim().slice(0, 12);
+        if (!nm) return;
+        const g = settings().guests;
+        if (g.length >= G.MAX_GUESTS) { toast('ゲストは' + G.MAX_GUESTS + '人までです', true); return; }
+        if (O.FAMILY_DEFAULT.concat(g).includes(nm)) { toast('もう入っています'); return; }
+        await G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { guests: g.concat([nm]) });
+        guestIn.value = '';
+      }, 'set');
+      const startBtn = h('button', { class: 'btn', onclick: () => act(async () => {
+        const on = online();
+        if (!on.some((p) => p.pid === S.me)) on.push({ pid: S.me, name: S.name, icon: S.icon });
+        const r = await G.Actions.start(S.db, S.tree, on, S.me, D, rnd, serverNow());
+        if (r === false) toast('ほかの人が先にはじめました');
+      }, 'start') }, 'はじめる');
+      const shareBtn = h('button', { class: 'pill', style: 'border:0', onclick: () => {
+        const url = location.origin + location.pathname + '#' + encodeURIComponent(S.pass);
+        if (navigator.share) navigator.share({ title: '面白い事をyeah', text: '「面白い事をyeah」で遊ぼう', url }).catch((e) => console.warn('共有をやめました', e));
+        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('リンクをコピーしました'), () => toast('コピーできませんでした', true));
+        else toast('この端末ではリンクを送れません', true);
+      } }, 'リンクを送る');
+      put(root, topBar(h('button', { class: 'icon-btn', 'aria-label': 'プロフィール', onclick: () => { S.editing = true; S.screenKey = ''; render(); } }, iconEl(S.icon, 28))),
+        h('main', null,
+          h('div', { class: 'row' }, h('div', { class: 'head', style: 'font-size:24px', text: '待合室' }), shareBtn),
+          count, list,
+          h('div', { class: 'card' },
+            h('div', { class: 'cap', text: 'きまりごと' }),
+            h('div', null, h('div', { style: 'font-size:16px;font-weight:700;margin-bottom:6px', text: 'モード' }), h('div', { class: 'seg' }, modeBtns)),
+            h('label', { class: 'set' }, h('span', { text: '家族の名前をお題に入れる' }), famCb),
+            h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, h('div', { class: 'note', text: 'お題に入る名前（ゲストは足せます）' }), chips, h('div', { class: 'inrow' }, guestIn, h('button', { class: 'btn sm', style: 'width:90px;flex:none', onclick: addGuest }, '足す'))),
+            h('div', { class: 'set' }, h('span', { text: 'ラウンド' }), h('span', { text: '2回' })),
+            h('div', { class: 'set' }, h('span', { text: '回答の時間' }), h('span', { text: '45秒' })))),
+        h('div', { class: 'foot' }, startBtn,
+          h('div', { class: 'note center', text: '待合室にいる誰でも「はじめる」を押せます。押した人が1ラウンド目の親です。' }),
+          h('div', { class: 'navs' }, h('button', { onclick: () => goPage('hall') }, '殿堂を見る'), h('button', { class: 'k', onclick: () => goPage('custom') }, 'お題を追加')),
+          connLine()));
+      return () => {
+        const on = online();
+        if (!on.some((p) => p.pid === S.me)) on.push({ pid: S.me, name: S.name, icon: S.icon });
+        const n = on.length;
+        count.textContent = 'あつまった人 ' + n + '人（3〜10人で遊べます）';
+        list.replaceChildren(...on.map((p) => h('li', { class: p.pid === S.me ? 'me' : null }, iconEl(p.icon), p.name + (p.pid === S.me ? '（自分）' : ''))));
+        const s = settings();
+        modeBtns.forEach((b, i) => b.classList.toggle('on', ['normal', 'koto', 'mix'][i] === s.mode));
+        famCb.checked = s.family;
+        chips.replaceChildren(...O.FAMILY_DEFAULT.map((nm) => h('span', { class: 'chip def', text: nm })),
+          ...s.guests.map((nm) => h('span', { class: 'chip' }, nm, h('button', { 'aria-label': nm + 'を消す', onclick: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { guests: settings().guests.filter((x) => x !== nm) }), 'set') }, '×'))));
+        startBtn.textContent = n > E.MAX_PLAYERS ? '10人までです（いま' + n + '人）' : n < E.MIN_PLAYERS ? 'あと' + (E.MIN_PLAYERS - n) + '人を待っています' : 'はじめる（' + n + '人・' + MODE_NAME[s.mode] + '）';
+        startBtn.disabled = n < E.MIN_PLAYERS || n > E.MAX_PLAYERS;
+      };
+    });
+  }
+  setInterval(() => { if (S.screenKey === 'lobby' && S.update) S.update(); }, 5000);
+
+  // ======== お題を追加 ========
+  function renderCustom() {
+    if (!S.db) { connect().catch(fail); }
+    show('custom', (root) => {
+      const input = h('textarea', { class: 'in', rows: 2, maxlength: G.MAX_CUSTOM * 2, placeholder: '例：うちの冷蔵庫が急にしゃべった。何と言った？' });
+      const cnt = h('span');
+      const list = h('div', { class: 'list' });
+      const add = h('button', { class: 'btn', onclick: () => act(async () => {
+        const t = input.value.trim();
+        if (!t || O.countChars(t) > G.MAX_CUSTOM) return;
+        if (!S.db || !S.db.ready) { toast('つないでいます。少し待ってください'); return; }
+        await G.Actions.addCustom(S.db, t, S.me, S.name);
+        input.value = ''; paintCount(); toast('お題を追加しました');
+      }, 'custom') }, '追加する');
+      const paintCount = () => { const c = O.countChars(input.value); cnt.textContent = c + ' / ' + G.MAX_CUSTOM + '文字'; add.disabled = c < 1 || c > G.MAX_CUSTOM; };
+      input.addEventListener('input', paintCount); paintCount();
+      put(root, topBar(),
+        h('main', null,
+          h('div', { class: 'head', style: 'font-size:24px', text: 'お題を追加' }),
+          h('div', { class: 'note', text: '家族で考えたお題を登録すると、ふつうのラウンドでときどき（5回に1回くらい）そのまま出ます。' }),
+          input, h('div', { class: 'row note' }, h('span', { text: '回答は20文字までです' }), cnt), add,
+          h('div', { style: 'font-weight:900', text: '登録したお題' }), list),
+        h('div', { class: 'foot' }, h('button', { class: 'btn sub', onclick: () => goPage(null) }, 'もどる')));
+      return () => {
+        const items = Object.entries((S.tree && S.tree.custom) || {}).filter(([, c]) => c && c.text).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+        list.replaceChildren(...(items.length ? items.map(([id, c]) => h('div', { class: 'item' },
+          h('div', null, String(c.text), h('small', { text: String(c.name || '') })),
+          c.by === S.me ? h('button', { onclick: () => act(async () => { if (confirm('このお題を消しますか？')) await G.Actions.removeCustom(S.db, id); }, 'custom') }, '消す') : null)) : [h('div', { class: 'note', text: 'まだありません' })]));
+      };
+    });
+  }
+
+  // ======== 殿堂 ========
+  function renderHall() {
+    if (!S.db) { connect().catch(fail); }
+    show('hall', (root) => {
+      const tabs = h('div', { class: 'tabs' }, h('button', { onclick: () => { S.hallSort = 'new'; paint(); } }, '新しい順'), h('button', { onclick: () => { S.hallSort = 'pop'; paint(); } }, '人気順'));
+      const list = h('div', { class: 'list', style: 'gap:12px' });
+      const paint = () => {
+        tabs.children[0].classList.toggle('on', S.hallSort === 'new'); tabs.children[1].classList.toggle('on', S.hallSort === 'pop');
+        const items = Object.entries((S.tree && S.tree.hall) || {}).filter(([, x]) => x && x.answer);
+        items.sort((a, b) => (S.hallSort === 'pop' ? (b[1].votes - a[1].votes) || (b[1].zabuton - a[1].zabuton) : 0) || (b[1].t || 0) - (a[1].t || 0));
+        list.replaceChildren(...(items.length ? items.map(([key, x]) => hallCard(x, key)) : [h('div', { class: 'note', text: 'まだ殿堂入りはありません。結果発表で「殿堂入り！」を押してみよう' })]));
+      };
+      put(root, topBar(h('div', { class: 'head', style: 'font-size:26px;color:var(--kin2)', text: '殿堂' })),
+        h('main', null, tabs, list, h('div', { class: 'note', text: '自分の回答だけ、あとから消せます。' })),
+        h('div', { class: 'foot' }, h('button', { class: 'btn sub', onclick: () => goPage(null) }, 'もどる')));
+      return paint;
+    }, true);
+  }
+  const fmtDate = (t) => { const d = new Date(t); return isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate(); };
+  function hallCard(x, key) {
+    return h('div', { class: 'hallcard' },
+      x.original ? h('div', { class: 'o', text: x.original + '（' + (x.meaning || '') + '）' }) : null,
+      h('div', { class: 'o', text: String(x.odai || '') }),
+      h('div', { class: 'a', text: String(x.answer || '') }),
+      h('div', { class: 'm' }, h('span', { text: String(x.name || '') + '・座布団' + (x.zabuton || 0) + '枚・推し' + (x.votes || 0) + '・' + fmtDate(x.t) }),
+        key && x.by === S.me ? h('button', { class: 'del', onclick: () => act(async () => { if (confirm('この殿堂入りを消しますか？')) await G.Actions.removeHall(S.db, key); }, 'hall') }, '消す') : null));
+  }
+
+  // ======== ゲーム画面の部品 ========
+  function abortButton(table, st) {
+    return h('button', { class: 'link', onclick: () => act(async () => {
+      if (!confirm('このゲームを中止して、' + st.P[st.round].length + '人の画面を待合室に戻します。いいですか？')) return;
+      const done = await G.Actions.abort(S.db, table.id);
+      if (!done) toast('ほかの人がもう待合室に戻しています');
+    }) }, 'ゲームを中止して待合室に戻す');
+  }
+  const roundPill = (st) => h('div', { class: 'pill', text: 'ラウンド ' + (st.round + 1) + ' / 2' });
+  function timer(total) {
+    const left = h('div', { class: 'left' }), fill = h('i'), bar = h('div', { class: 'timebar' }, fill);
+    let last = null;
+    const upd = (deadline, beep) => {
+      const ms = Math.max(0, deadline - serverNow()), sec = Math.ceil(ms / 1000);
+      left.textContent = 'のこり ' + sec + '秒';
+      fill.style.width = Math.max(0, Math.min(100, ms / total * 100)) + '%';
+      if (beep && sec !== last && sec <= 5 && sec >= 1) SFX.tick(sec === 1);
+      last = sec;
+      return sec;
+    };
+    return { left, bar, upd };
+  }
+  /** お題の表示（くじの部品は枠つき）。spin なら くじが回って止まる */
+  function odaiEl(round, size, spin) {
+    const el = h('div', { class: 'odai', style: 'font-size:' + size + 'px' });
+    for (const p of round.parts) {
+      if (p.hole != null) el.append(h('span', { class: 'lot', text: '〇〇' }));
+      else if (p.lot) {
+        const box = h('span', { class: 'lot' + (p.lot === 2 || (round.parts.filter((x) => x.lot).length === 1 && round.kind !== 'shibari') ? ' l2' : '') });
+        const txt = h('span', { text: p.s });
+        box.append(h('span', { class: 'k', text: 'くじ ' + p.lot }), txt);
+        el.append(box);
+        if (spin) {
+          const pool = round.kind === 'shibari' ? ['3', '4', '5', '6', '7'] : D.words.hito.concat(D.words.basho, D.words.gyoji, D.words.namae, D.front.map((f) => f.text));
+          let n = 0;
+          const iv = setInterval(() => { n++; if (n > 10) { clearInterval(iv); txt.textContent = p.s; return; } txt.textContent = pool[Math.floor(Math.random() * pool.length)]; }, 120);
+        }
+      } else el.append(h('span', { text: p.s }));
+    }
+    return el;
+  }
+  function peopleGrid(st, cls) {
+    const P = st.P[st.round];
+    return h('ul', { class: 'people' }, P.map((p) => h('li', { class: (p === st.parents[st.round] ? 'oya ' : '') + (p === S.me ? 'me ' : '') + (cls ? cls(p) : '') }, realName(st, p) + (p === st.parents[st.round] ? '（親）' : p === S.me ? '（自分）' : ''))));
+  }
+
+  // ======== 待ち時間のクイズ（短歌と同じ。漢字・計算・単位。成績は端末内だけ） ========
+  const QUIZ_TITLE = { kanji: '漢字クイズ', math: '計算クイズ', unit: '単位クイズ' };
+  function quizModes() { return Q.QUIZ_MODES.filter((m) => m.id !== 'kanji' || KANJI); }
+  function makeQuizFor(mode) {
+    if (mode === 'math') return Q.makeMathQuiz();
+    if (mode === 'unit') return Q.makeUnitQuiz();
+    return Q.makeQuiz(KANJI);
+  }
+  function quizCard() {
+    const modes = quizModes();
+    if (!modes.length) return null;
+    const box = h('div', { class: 'quiz' });
+    const W = S.quiz;
+    if (!modes.some((m) => m.id === W.mode)) W.mode = modes[0].id;
+    const paint = () => {
+      if (!W.q) { W.q = makeQuizFor(W.mode); W.chosen = null; }
+      const q = W.q;
+      const st = W.stats[W.mode] || (W.stats[W.mode] = { right: 0, total: 0 });
+      const verdict = h('div', { class: 'v' });
+      const opts = h('div', { class: 'qo' + (q.type === 'yomi2kanji' ? ' kanji' : q.type === 'unit' ? ' unit' : '') });
+      const btns = q.choices.map((c, k) => h('button', { onclick: () => {
+        if (W.chosen != null) return;
+        W.chosen = k; st.total++; if (k === q.answer) st.right++;
+        paint();
+      } }, c));
+      opts.append(...btns);
+      if (W.chosen != null) {
+        btns.forEach((b, k) => { if (k === q.answer) b.classList.add('right'); else if (k === W.chosen) b.classList.add('wrong'); });
+        const ok = W.chosen === q.answer;
+        verdict.style.color = ok ? '#2f6b4f' : 'var(--shu)';
+        verdict.textContent = ok ? '⭕ 正解！' : '❌ ざんねん　正解は「' + q.choices[q.answer] + '」';
+      }
+      const tabs = h('div', { class: 'qt' }, modes.map((m) => h('button', { class: m.id === W.mode ? 'on' : null, onclick: () => { if (m.id === W.mode) return; W.mode = m.id; W.q = null; localStorage.setItem(LS.quiz, m.id); paint(); } }, m.name)));
+      const sub = q.type === 'unit' ? q.family : q.grade ? '小' + q.grade : '';
+      box.replaceChildren();
+      put(box,
+        h('div', { class: 'qh' }, h('b', { text: '待ち時間の' + QUIZ_TITLE[W.mode] }), h('span', { class: 'note', text: (sub ? sub + '　' : '') + '正解 ' + st.right + '/' + st.total })),
+        tabs, h('div', { class: 'q', text: q.prompt }), opts, verdict,
+        W.chosen != null ? h('button', { class: 'btn sub sm', onclick: () => { W.q = null; paint(); } }, '次の問題') : null);
+    };
+    try { paint(); } catch (e) { fail(e); return null; }
+    return box;
+  }
+
+  // ======== お題発表 ========
+  function renderOdai(table, st) {
+    const round = roundOf(table, st), it = kotoOf(round);
+    const key = 'odai:' + table.id + ':' + st.round;
+    return show(key, (root) => {
+      const cnt = h('div', { class: 'count' });
+      if (it) {
+        put(root, topBar(roundPill(st)), h('main', null,
+          h('div', { class: 'row' }, h('div', { class: 'pill koto', text: it.kind === 'kanyoku' ? '慣用句' : 'ことわざ' }), h('div', { style: 'font-weight:700;font-size:14px', text: '親：' + realName(st, st.parents[st.round]) })),
+          h('div', { class: 'koto-box' }, h('div', { class: 'k', text: 'もとのことば' }), h('div', { class: 'yomi', text: it.reading }), h('div', { class: 'orig', text: it.original }),
+            h('div', { class: 'k', style: 'border-top:2px solid #4a372d;padding-top:8px', text: 'いみ' }), h('div', { class: 'mean', text: it.meaning })),
+          h('div', { class: 'head center', style: 'font-size:18px;color:var(--shu);line-height:1.5', text: D.kotowaza.prompt }),
+          h('div', { class: 'paper', style: 'align-items:center' }, odaiEl(round, 30))),
+        h('div', { class: 'foot' }, h('div', { class: 'row' }, h('div', { style: 'font-weight:900', text: 'まもなく回答がはじまります' }), cnt), abortButton(table, st)));
+      } else {
+        once(key, () => SFX.lot());
+        put(root, topBar(roundPill(st)), h('main', null,
+          h('div', { class: 'row' }, h('div', { class: 'head', style: 'font-size:28px;color:var(--shu);letter-spacing:6px', text: 'お題' }), h('div', { style: 'font-weight:700;font-size:14px', text: '親：' + realName(st, st.parents[st.round]) })),
+          h('div', { class: 'paper' }, odaiEl(round, 28, !S.fired[key + ':spun'] && (S.fired[key + ':spun'] = true))),
+          h('div', { class: 'center', style: 'font-weight:700', text: round.kind === 'shibari' ? round.n + '文字ちょうどで答えます' : 'まもなく回答がはじまります' }),
+          h('div', { class: 'center' }, cnt)),
+        h('div', { class: 'foot' }, h('div', { class: 'note', text: '参加者 ' + st.P[st.round].length + '人' }), peopleGrid(st), abortButton(table, st)));
+      }
+      S.tick = () => { if (S.view.st && S.view.st.phase === 'odai') cnt.textContent = String(Math.max(0, Math.ceil((S.view.st.deadline - serverNow()) / 1000))); };
+      return S.tick;
+    });
+  }
+
+  // ======== 回答 ========
+  function myVersions(table, r) { return Object.keys((table.answers[r] && table.answers[r][S.me]) || {}).filter((k) => /^v\d+$/.test(k)).length; }
+  function renderAnswer(table, st) {
+    const round = roundOf(table, st), it = kotoOf(round), r = st.round;
+    const key = 'answer:' + table.id + ':' + r;
+    const done = st.answered[S.me];
+    const editing = S.editAnswer[key];
+    if (done && !editing) return renderAnswered(table, st, key);
+    const late = !done && myVersions(table, r) > 0; // 書けたが締め切り後
+    return show(key + ':form', (root) => {
+      const tm = timer(E.LIMIT.answer);
+      const blanks = round.kind === 'koto' ? round.blanks : 1;
+      const draft = S.draft[key] || (S.draft[key] = Array(blanks).fill(''));
+      const max = round.kind === 'koto' ? D.kotowaza.maxLenPerBlank : round.kind === 'shibari' ? round.n : O.MAX_ANSWER;
+      const inputs = [];
+      for (let i = 0; i < blanks; i++) {
+        const el = round.kind === 'koto' ? h('input', { class: 'in ans', type: 'text', style: 'height:60px;font-size:24px', value: draft[i], enterkeyhint: 'done' })
+          : h('textarea', { class: 'in ans', rows: 2, enterkeyhint: 'done' });
+        if (el.tagName === 'TEXTAREA') el.value = draft[i];
+        el.addEventListener('input', () => { draft[i] = el.value; paint(); });
+        inputs.push(el);
+      }
+      const thinking = h('div', { style: 'font-weight:900' });
+      const counter = h('span'), preview = h('div', { class: 'odai', style: 'font-size:24px' }), err = h('div', { class: 'err' });
+      const send = h('button', { class: 'btn', onclick: () => act(async () => {
+        const a = draft.map((x) => x.trim());
+        if (!O.validAnswer(D, round, a)) return;
+        const n = myVersions(S.view.table, r);
+        if (n > 99) { toast('書き直しはここまでです', true); return; }
+        const ok = await G.Actions.answer(S.db, table.id, r, S.me, n, a);
+        if (!ok) { toast('もう一度押してください'); return; }
+        S.editAnswer[key] = false; S.screenKey = ''; render();
+      }, 'answer') }, 'これで出す');
+      const paint = () => {
+        const a = draft.map((x) => x.trim());
+        const cs = a.map((x) => O.countChars(x));
+        counter.textContent = blanks === 1 ? cs[0] + ' / ' + max + '文字' : cs.map((c) => c + '/' + max).join('・') + '文字';
+        const ok = O.validAnswer(D, round, a);
+        send.disabled = !ok;
+        err.textContent = round.kind === 'shibari' && cs[0] && cs[0] !== round.n ? 'ちょうど ' + round.n + ' 文字にしてください（いま ' + cs[0] + ' 文字）' : cs.some((c) => c > max) ? max + '文字までです' : '';
+        if (round.kind === 'koto') {
+          preview.replaceChildren(); let i = 0;
+          for (const p of round.parts) preview.append(p.hole != null ? h('span', { class: 'hole', text: a[i++] || '〇〇' }) : h('span', { text: p.s }));
+        }
+      };
+      paint();
+      put(root, topBar(roundPill(st)),
+        h('div', { class: 'row', style: 'padding:0 20px 8px' }, h('div', { class: 'note', text: round.kind === 'shibari' ? 'しばり：' + round.n + '文字ちょうど' : '' }), tm.left), tm.bar,
+        h('main', { style: 'padding-top:14px' },
+          it ? h('div', { class: 'koto-box', style: 'padding:10px 14px' }, h('div', { class: 'head', style: 'font-size:19px', text: it.original }), h('div', { style: 'font-size:14px;font-weight:700;color:var(--sub2)', text: it.meaning }))
+            : h('div', { class: 'paper', style: 'padding:14px 16px 16px;gap:4px' }, h('div', { class: 'note', style: 'color:var(--shu);letter-spacing:3px', text: 'お題' }), odaiEl(round, 21)),
+          h('div', { style: 'display:flex;flex-direction:column;gap:8px' },
+            h('label', { class: 'field', text: round.kind === 'koto' ? '〇〇に入ることば' : 'あなたの回答' }), inputs,
+            h('div', { class: 'row note' }, h('span', { text: late ? '締め切りに間に合いませんでした' : '時間内なら書き直せます' }), counter), err),
+          round.kind === 'koto' ? h('div', { class: 'paper', style: 'padding:12px 16px 16px;gap:4px' }, h('div', { class: 'note', style: 'color:var(--shu);letter-spacing:3px', text: 'できあがり' }), preview) : null,
+          send),
+        h('div', { class: 'foot' }, thinking, abortButton(table, st)));
+      S.tick = () => {
+        const v = S.view; if (!v.st || v.st.phase !== 'answer') return;
+        tm.upd(v.st.deadline, true);
+        const P = v.st.P[v.st.round];
+        thinking.textContent = '考え中 あと' + P.filter((p) => !v.st.answered[p]).length + '人';
+      };
+      return S.tick;
+    });
+  }
+  function renderAnswered(table, st, key) {
+    return show(key + ':done', (root) => {
+      const tm = timer(E.LIMIT.answer);
+      const grid = h('div');
+      const round = roundOf(table, st);
+      const mine = () => { const vs = E.versions(table.answers[st.round] && S.view.table.answers[st.round] && S.view.table.answers[st.round][S.me]); const b = vs.sort((a, b) => b.t - a.t || b.n - a.n)[0]; return b ? O.answerText(round, Array.isArray(b.a) ? b.a : Object.values(b.a)) : ''; };
+      const mineEl = h('div', { class: 'head', style: 'font-size:22px;word-break:break-all' });
+      put(root, topBar(roundPill(st)),
+        h('div', { class: 'row', style: 'padding:0 20px 8px' }, h('div', { class: 'note', text: '回答を出しました' }), tm.left), tm.bar,
+        h('main', { style: 'padding-top:14px' },
+          h('div', { class: 'card' }, h('div', { class: 'cap', text: 'あなたの回答' }), mineEl,
+            h('button', { class: 'btn sub sm', onclick: () => { S.editAnswer[key] = true; S.screenKey = ''; render(); } }, '書き直す')),
+          h('div', { style: 'font-weight:900', text: 'みんなを待っています（そろうとすぐ発表）' }), grid,
+          quizCard()),
+        h('div', { class: 'foot' }, abortButton(table, st)));
+      S.tick = () => {
+        const v = S.view; if (!v.st || v.st.phase !== 'answer') return;
+        tm.upd(v.st.deadline);
+        mineEl.textContent = mine();
+        grid.replaceChildren(peopleGrid(v.st, (p) => (v.st.answered[p] ? 'done' : 'wait')));
+      };
+      return S.tick;
+    });
+  }
+
+  // ======== 発表 ========
+  function renderReveal(table, st) {
+    const round = roundOf(table, st), it = kotoOf(round), r = st.round;
+    const author = st.cur.order[st.step];
+    const key = 'reveal:' + table.id + ':' + r + ':' + st.step;
+    return show(key, (root) => {
+      once(key, () => SFX.taiko());
+      const text = O.answerText(round, st.cur.answers[author]);
+      const stampNums = STAMPS.map(() => h('small'));
+      const stampBtns = STAMPS.map((s, i) => h('button', { onclick: () => act(async () => { await G.Actions.stamp(S.db, table.id, r, author, S.me, i); }, 'stamp') }, s, stampNums[i]));
+      const nextBox = h('div');
+      const left = h('div', { class: 'note center' });
+      put(root, topBar(roundPill(st)),
+        h('div', { class: 'row', style: 'padding:0 20px' }, h('div', { class: 'note', text: '発表' }), h('div', { class: 'head', style: 'font-size:20px;color:var(--kin2)', text: (st.step + 1) + ' / ' + st.cur.order.length + ' 番目' })),
+        h('main', null,
+          h('div', { style: 'font-size:15px;font-weight:700;line-height:1.5;color:var(--sub2)', text: 'お題：' + odaiText(round) + (it ? '（もと：' + it.original + '）' : '') }),
+          h('div', { class: 'stage' }, h('div', { class: 'a', text: text }), h('div', { style: 'font-size:14px;font-weight:700;color:#6b5a44', text: 'だれの回答かは、投票のあとで発表' })),
+          h('div', { class: 'note', text: 'スタンプを送る' }), h('div', { class: 'stamps' }, stampBtns)),
+        h('div', { class: 'foot' }, nextBox, left, abortButton(table, st)));
+      let shown = null;
+      S.tick = () => {
+        const v = S.view; if (!v.st || v.st.phase !== 'reveal' || v.st.step !== st.step) return;
+        const sec = Math.max(0, Math.ceil((v.st.deadline - serverNow()) / 1000));
+        const parent = v.st.parents[r];
+        const can = parent === S.me || !isOnline(parent);
+        if (can !== shown) {
+          shown = can;
+          nextBox.replaceChildren(can ? h('button', { class: 'btn', onclick: () => act(() => writeNext(st.mark), 'next') }, st.step + 1 < st.cur.order.length ? '次の回答へ' : '投票へ') : h('div', { class: 'center', style: 'font-weight:700', text: realName(v.st, parent) + 'がめくります' }));
+        }
+        left.textContent = 'あと' + sec + '秒で自動で次へ';
+        const sv = (v.table.stamps[r] && v.table.stamps[r][author]) || {};
+        stampBtns.forEach((b, i) => {
+          const n = Object.values(sv).filter((x) => x && x.s === i).length;
+          stampNums[i].textContent = n ? '×' + n : '';
+          b.classList.toggle('on', !!(sv[S.me] && sv[S.me].s === i));
+          b.disabled = !!sv[S.me];
+        });
+      };
+      return S.tick;
+    }, true);
+  }
+
+  // ======== 投票 ========
+  function renderVote(table, st) {
+    const round = roundOf(table, st), it = kotoOf(round), r = st.round;
+    const key = 'vote:' + table.id + ':' + r;
+    const opts = st.cur.order.filter((a) => a !== S.me);
+    const voted = st.voted[S.me];
+    const late = !voted && !!(table.votes[r] && table.votes[r][S.me]);
+    if (voted || late || !opts.length) {
+      return show(key + ':wait:' + (voted ? 'v' : late ? 'late' : 'none'), (root) => {
+        const tm = timer(E.LIMIT.vote);
+        const grid = h('div');
+        put(root, topBar(roundPill(st)),
+          h('div', { class: 'row', style: 'padding:0 20px 8px' }, h('div', { class: 'note', text: '投票' }), tm.left), tm.bar,
+          h('main', { style: 'padding-top:14px' },
+            h('div', { class: 'head', style: 'font-size:20px', text: voted ? '座布団をわたしました' : late ? '締め切りに間に合いませんでした' : 'えらべる回答がありません' }),
+            h('div', { style: 'font-weight:900', text: 'みんなの投票を待っています' }), grid, quizCard()),
+          h('div', { class: 'foot' }, abortButton(table, st)));
+        S.tick = () => {
+          const v = S.view; if (!v.st || v.st.phase !== 'vote') return;
+          tm.upd(v.st.deadline);
+          grid.replaceChildren(peopleGrid(v.st, (p) => (v.st.voted[p] ? 'done' : 'wait')));
+        };
+        return S.tick;
+      });
+    }
+    const allow2 = st.P[r].length >= 4 && opts.length >= 2;
+    const pick = S.pick[key] || (S.pick[key] = { first: null, second: null });
+    return show(key, (root) => {
+      const tm = timer(E.LIMIT.vote);
+      const zEls = opts.map(() => h('span', { class: 'z' }));
+      const btns = opts.map((a, i) => h('button', { class: 'opt', onclick: () => {
+        if (pick.first === a) { pick.first = pick.second; pick.second = null; }
+        else if (pick.second === a) pick.second = null;
+        else if (pick.first == null) pick.first = a;
+        else if (allow2 && pick.second == null) pick.second = a;
+        else if (!allow2) pick.first = a;
+        paint();
+      } }, zEls[i], h('span', { text: O.answerText(round, st.cur.answers[a]) })));
+      const go = h('button', { class: 'btn', onclick: () => act(async () => {
+        if (pick.first == null) return;
+        const ok = await G.Actions.vote(S.db, table.id, r, S.me, pick.first, pick.second);
+        if (!ok) toast('もう投票ずみです');
+      }, 'vote') }, '座布団をわたす');
+      const paint = () => {
+        btns.forEach((b, i) => {
+          const a = opts[i];
+          b.classList.toggle('first', pick.first === a); b.classList.toggle('second', pick.second === a);
+          zEls[i].textContent = pick.first === a ? '2枚' : pick.second === a ? '1枚' : '';
+        });
+        go.disabled = pick.first == null;
+      };
+      paint();
+      put(root, topBar(roundPill(st)),
+        h('div', { class: 'row', style: 'padding:0 20px 8px' }, h('div', { class: 'note', text: '投票' }), tm.left), tm.bar,
+        h('main', { style: 'padding-top:12px' },
+          h('div', { style: 'font-size:14px;font-weight:700;line-height:1.5', text: 'お題：' + odaiText(round) + (it ? '（もと：' + it.original + '）' : '') }),
+          h('div', { class: 'head', style: 'font-size:20px', text: '座布団をわたす回答をえらぼう' }),
+          h('div', { class: 'opts' }, btns),
+          h('div', { class: 'note', text: allow2 ? '1つ目に座布団2枚、2つ目に1枚。自分の回答は出ません。' : '座布団2枚をわたす回答を1つえらびます。自分の回答は出ません。' })),
+        h('div', { class: 'foot' }, go, abortButton(table, st)));
+      S.tick = () => { if (S.view.st && S.view.st.phase === 'vote') tm.upd(S.view.st.deadline, true); };
+      return S.tick;
+    });
+  }
+
+  // ======== 結果発表 ========
+  function renderResult(table, st) {
+    const round = roundOf(table, st), it = kotoOf(round), r = st.round, res = st.rounds[r];
+    const key = 'result:' + table.id + ':' + r;
+    return show(key, (root) => {
+      once(key, () => SFX.zabuton());
+      const rows = res.order.slice().sort((a, b) => (res.zab[b] - res.zab[a]) || (a < b ? -1 : 1));
+      const hbs = {};
+      const list = h('div', { class: 'list' }, rows.map((a) => {
+        const n = res.zab[a] || 0;
+        const zs = h('span', { class: 'zs', 'aria-hidden': 'true' }, Array.from({ length: n }, (_, i) => { const z = h('span'); z.style.animationDelay = (0.25 * i) + 's'; return z; }));
+        let right;
+        if (a === S.me) right = h('div', { class: 'mine', text: '自分の回答' });
+        else if (res.P.includes(S.me)) {
+          right = hbs[a] = h('button', { class: 'hb', onclick: () => act(async () => {
+            await G.Actions.hallVote(S.db, table.id, r, a, S.me);
+          }, 'hv') }, '殿堂入り！');
+        }
+        return h('div', { class: 'res' },
+          h('div', { class: 'l' }, h('div', { class: 'a', text: O.answerText(round, res.answers[a]) }), h('div', { class: 'who' }, h('span', { text: nameOf(st, a) }), zs)),
+          h('div', { class: 'pts', text: String(n) }), right);
+      }));
+      const left = h('div', { class: 'head', style: 'font-size:26px;color:var(--shu)' });
+      put(root, topBar(roundPill(st)),
+        h('div', { class: 'row', style: 'padding:0 20px' }, h('div', { class: 'note', text: 'お題：' + odaiText(round) }), h('div', { class: 'head', style: 'font-size:22px;color:var(--shu);white-space:nowrap', text: '結果発表' })),
+        h('main', null,
+          it ? h('div', { class: 'koto-box', style: 'padding:10px 14px' }, h('div', { class: 'k', text: 'おさらい' }), h('div', { class: 'head', style: 'font-size:19px', text: it.original + '（' + it.reading + '）' }), h('div', { style: 'font-size:14px;font-weight:700', text: it.meaning })) : null,
+          rows.length ? list : h('div', { class: 'note', text: 'このラウンドは回答がありませんでした' }),
+          h('div', { class: 'note', text: '「殿堂入り！」は、書いた人以外の半数以上が押すと決定。座布団は増えません。' })),
+        h('div', { class: 'foot' }, h('div', { class: 'row' }, h('div', { style: 'font-weight:900', text: r === 0 ? 'つぎのラウンドまで' : '最終結果まで' }), left), abortButton(table, st)));
+      S.tick = () => {
+        const v = S.view; if (!v.st || v.st.phase !== 'result' || v.st.round !== r) return;
+        left.textContent = Math.max(0, Math.ceil((v.st.deadline - serverNow()) / 1000)) + '秒';
+        for (const a of Object.keys(hbs)) {
+          const hv = (v.table.hallVotes[r] || {})[a] || {};
+          const s = E.hallStatus(v.st, r, a, hv);
+          const made = s.made || !!(v.table.hallMade[r] && v.table.hallMade[r][a]);
+          hbs[a].textContent = (made ? '殿堂入り' : '殿堂入り！') + ' ' + s.count + '/' + s.eligible;
+          hbs[a].classList.toggle('on', !!hv[S.me]); hbs[a].classList.toggle('made', made);
+          hbs[a].disabled = !!hv[S.me];
+        }
+      };
+      return S.tick;
+    });
+  }
+
+  // ======== 意味当てクイズ ========
+  function renderQuiz(table, st) {
+    const q = table.meta.quiz, it = D.kotowaza.items[q.koto];
+    const key = 'quiz:' + table.id;
+    return show(key, (root) => {
+      const left = h('div', { class: 'left' });
+      const mineNow = () => { const vs = E.versions(S.view.table.quiz[S.me]).filter((v) => v.t < S.view.st.start + E.LIMIT.quiz); return vs.sort((a, b) => b.t - a.t || b.n - a.n)[0] || null; };
+      const btns = q.choices.map((k, i) => h('button', { onclick: () => act(async () => {
+        const n = E.versions(S.view.table.quiz[S.me]).length;
+        if (n > 99) return;
+        await G.Actions.quiz(S.db, table.id, S.me, n, i);
+      }, 'quiz') }, D.kotowaza.items[k].original));
+      put(root, topBar(h('div', { class: 'head', style: 'font-size:22px;color:var(--kin2)', text: 'さいごに1問' })),
+        h('div', { class: 'row', style: 'padding:0 20px' }, h('div', { class: 'note', text: '意味当てクイズ' }), left),
+        h('main', null,
+          h('div', { class: 'stage', style: 'padding:20px;align-items:flex-start;animation:none' }, h('div', { style: 'font-size:12px;font-weight:900;color:var(--shu2);letter-spacing:3px', text: 'いみ' }), h('div', { class: 'head', style: 'font-size:24px;line-height:1.45', text: it.meaning })),
+          h('div', { style: 'font-size:17px;font-weight:900', text: '今日出てきたことば。どれのこと？' }),
+          h('div', { class: 'qopts' }, btns)),
+        h('div', { class: 'foot' }, h('div', { class: 'note', text: 'えらんだ答えは時間内なら変えられます。当たっても座布団は増えません。' }), abortButton(table, st)));
+      S.tick = () => {
+        const v = S.view; if (!v.st || v.st.phase !== 'quiz') return;
+        left.textContent = 'のこり ' + Math.max(0, Math.ceil((v.st.deadline - serverNow()) / 1000)) + '秒';
+        const m = mineNow();
+        btns.forEach((b, i) => b.classList.toggle('on', !!m && m.c === i));
+      };
+      return S.tick;
+    }, true);
+  }
+
+  // ======== 最終結果 ========
+  function renderFinal(table, st) {
+    const key = 'final:' + table.id;
+    return show(key, (root) => {
+      once(key, () => SFX.fanfare());
+      const S2 = st.standings, list = S2.list;
+      const top = list.length ? list[0].total : 0;
+      const cols = Math.max(1, list.length);
+      const maxZ = Math.max(1, top);
+      const stacks = h('div', { class: 'stacks', style: 'grid-template-columns:repeat(' + cols + ',minmax(0,1fr))' }, list.map((x) => h('div', { class: 'col' },
+        h('div', { class: 'n', text: String(x.total) }),
+        h('div', { class: 'pile', 'aria-hidden': 'true' }, Array.from({ length: Math.min(x.total, 24) }, (_, i) => { const z = h('span'); z.style.animationDelay = (0.08 * i) + 's'; return z; })))));
+      if (maxZ > 24) stacks.setAttribute('title', '座布団が多いので24枚まで描いています');
+      const names = h('div', { class: 'names', style: 'grid-template-columns:repeat(' + cols + ',minmax(0,1fr))' }, list.map((x) => h('div', null, h('small', { text: x.place + '位' }), nameOf(st, x.pid))));
+      const hallBox = h('div', { class: 'list' });
+      const quizBox = h('div');
+      const chosen = h('div', { class: 'note center' });
+      const choose = (k) => act(async () => {
+        const on = online();
+        if (!on.some((p) => p.pid === S.me)) on.push({ pid: S.me, name: S.name, icon: S.icon });
+        if (k === 'again' && (on.length < E.MIN_PLAYERS || on.length > E.MAX_PLAYERS)) { toast(E.MIN_PLAYERS + '〜' + E.MAX_PLAYERS + '人で遊べます（いま' + on.length + '人）。待合室へ戻ってください', true); return; }
+        const r = await G.Actions.after(S.db, S.tree, table.id, k, S.me, on, D, rnd, serverNow());
+        if (r === false) toast('ほかの人が先に選びました');
+      }, 'after');
+      const againBtn = h('button', { class: 'btn', onclick: () => choose('again') }, 'もう一度');
+      const lobbyBtn = h('button', { class: 'btn sub', onclick: () => choose('lobby') }, '待合室へ');
+      if (table.meta.quiz) {
+        const q = table.meta.quiz, it = D.kotowaza.items[q.koto];
+        put(quizBox, h('div', { class: 'hallcard' },
+          h('div', { class: 'o', text: '意味当てクイズの答え：' + it.original }),
+          h('div', { class: 'o', text: Object.entries(st.quizResult || {}).map(([p, x]) => nameOf(st, p) + (x ? (x.ok ? ' ⭕' : ' ❌') : ' －')).join('　') })));
+      }
+      put(root, topBar(),
+        h('div', { class: 'center', style: 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 20px 0' },
+          h('div', { style: 'font-size:15px;font-weight:900;color:var(--kin2);letter-spacing:4px', text: '本日の優勝' }),
+          h('div', { class: 'head', style: 'font-size:' + (S2.winners.length > 1 ? 30 : 46) + 'px;line-height:1.15;word-break:break-all', text: S2.winners.map((p) => nameOf(st, p)).join('・') }),
+          h('div', { class: 'head', style: 'font-size:22px;color:var(--kin2)', text: '座布団 ' + top + '枚' })),
+        h('main', null, stacks, names, quizBox, h('div', { style: 'font-size:13px;font-weight:900;color:var(--kin2);letter-spacing:2px', text: '今日の殿堂入り' }), hallBox),
+        h('div', { class: 'foot' },
+          h('div', { class: 'navs' }, h('button', { onclick: () => goPage('hall') }, '殿堂を見る'), againBtn), lobbyBtn, chosen, abortButton(table, st), connLine()));
+      return () => {
+        const items = Object.entries((S.tree && S.tree.hall) || {}).filter(([, x]) => x && x.tid === table.id);
+        hallBox.replaceChildren(...(items.length ? items.map(([k, x]) => hallCard(x, k)) : [h('div', { class: 'note', text: 'きょうは殿堂入りがありませんでした' })]));
+        const af = S.view.table && S.view.table.id === table.id ? S.view.table.after : null;
+        againBtn.disabled = lobbyBtn.disabled = !!af;
+        chosen.textContent = af ? realName(st, af.by) + 'さんが「' + (af.k === 'again' ? 'もう一度' : '待合室へ') + '」を選びました' : '';
+      };
+    }, true);
+  }
+
+  // ======== 観戦（途中参加は次のラウンドから） ========
+  function renderWatch(table, st) {
+    const round = roundOf(table, st);
+    const joined = !!(table.join && table.join[S.me]);
+    const PH = { odai: 'お題発表', answer: '回答中', reveal: '発表中', vote: '投票中', result: '結果発表', quiz: '意味当てクイズ' };
+    return show('watch:' + table.id + ':' + st.mark + ':' + joined, (root) => {
+      put(root, topBar(roundPill(st)), h('main', null,
+        h('div', { class: 'head', style: 'font-size:24px', text: '観戦中' }),
+        h('div', { class: 'card' },
+          h('div', { text: 'いま ' + st.P[st.round].length + '人で遊んでいます（' + PH[st.phase] + '）。' }),
+          st.round === 0 ? (joined ? h('div', { style: 'font-weight:900;color:var(--murasaki)', text: '2ラウンド目から参加します。そのまま待っていてください。' })
+            : h('button', { class: 'btn', onclick: () => act(async () => { const ok = await G.Actions.join(S.db, table.id, S.me, S.name, S.icon); if (!ok) toast('参加できませんでした'); }, 'join') }, '2ラウンド目から参加する'))
+            : h('div', { class: 'note', text: '途中参加は次のゲームからです。' })),
+        h('div', { class: 'paper' }, h('div', { class: 'note', style: 'color:var(--shu);letter-spacing:3px', text: 'お題' }), odaiEl(round, 22))),
+        h('div', { class: 'foot' }, abortButton(table, st), connLine()));
+      return null;
+    });
+  }
+  function renderStopped(table, st) {
+    show('bad:' + table.id, (root) => {
+      put(root, topBar(), h('main', null,
+        h('div', { class: 'card' }, h('b', { text: 'このゲームの記録がおかしいので止めました' }), h('div', { class: 'note', text: '（' + st.stopped + '）中止して、はじめ直してください。' })),
+        h('button', { class: 'link', onclick: () => act(async () => { await G.Actions.abort(S.db, table.id); }) }, 'ゲームを中止して待合室に戻す')));
+      return null;
+    });
+  }
+  function renderVersion() {
+    show('ver', (root) => {
+      put(root, topBar(), h('main', null,
+        h('div', { class: 'card' }, h('b', { text: '新しい版が出ています' }), h('div', { class: 'note', text: 'ページを読み込み直してください。' })),
+        h('button', { class: 'btn', onclick: () => location.reload() }, '読み込み直す')));
+      return null;
+    });
+  }
+
+  if (!D || !D.kotowaza) { app.textContent = 'お題データがありません'; return; }
+  render();
 })();
 </script>
 </body>
