@@ -255,3 +255,65 @@ test('殿堂の条件（本人以外の半数以上）: 3・4・5・10人の境�
   st.P[0] = ['p0', 'p1', 'p2'];
   assert.equal(E.hallStatus(st, 0, 'p0', { p0: { t: 1 }, x: { t: 1 } }).count, 0, '本人と参加者以外は数えない');
 });
+
+test('時間制限なし（U1）: 回答・投票は締め切りなし（to が効かない・当番も書かない）、全員そろえば進む。お題・発表・結果・意味当ては時間で進む。ふつうの meta は今までどおり', () => {
+  const G = require('../src/game.js');
+  const H = 3600e3;
+  const m = Object.assign(meta(3, { koto: true }), { untimed: true });
+  const r = rec();
+  let st = play(m, r);
+  assert.equal(st.untimed, true);
+  assert.equal(st.phase, 'odai'); assert.equal(st.deadline, T0 + L.odaiKoto, 'お題発表（ことわざの紹介）は時間で進む');
+  const a0 = toAnswer(r, m, 0, T0);
+  st = play(m, r);
+  assert.equal(st.phase, 'answer'); assert.equal(st.deadline, null, '回答に締め切りなし');
+  const tbl = () => ({ log: r.log, after: null, hallMade: {}, hallVotes: {} });
+  assert.equal(G.duty(null, tbl(), st, a0 + 10 * H), null, '当番は時間切れを書かない');
+  r.to('answer:0', a0 + L.answer + 1500);
+  r.ans(0, 'p0', ['ねこ'], a0 + H);             // 45秒をはるかに過ぎても有効
+  r.ans(0, 'p1', ['いぬ'], a0 + 2 * H);
+  st = play(m, r);
+  assert.equal(st.phase, 'answer', 'to は効かない・1人足りないので待つ');
+  assert.equal(st.answered.p0, true); assert.equal(st.answered.p2, false);
+  r.ans(0, 'p2', ['とり'], a0 + 3 * H);
+  st = play(m, r);
+  assert.equal(st.phase, 'reveal', '全員そろったら進む'); assert.equal(st.start, a0 + 3 * H);
+  assert.deepEqual(Object.keys(st.cur.answers).sort(), ['p0', 'p1', 'p2']);
+  assert.equal(st.deadline, st.start + L.reveal, '発表は時間で進む');
+  for (let i = 0; i < 3; i++) { r.to('reveal:0:' + i, st.start + L.reveal); st = play(m, r); }
+  assert.equal(st.phase, 'vote'); assert.equal(st.deadline, null, '投票に締め切りなし');
+  const v0 = st.start;
+  assert.equal(G.duty(null, tbl(), st, v0 + 10 * H), null);
+  r.to('vote:0', v0 + L.vote + 1500);
+  r.vote(0, 'p0', 'p1', null, v0 + H); r.vote(0, 'p1', 'p0', null, v0 + H);
+  st = play(m, r);
+  assert.equal(st.phase, 'vote', 'to は効かない・1人足りないので待つ');
+  r.vote(0, 'p2', 'p0', null, v0 + 2 * H);
+  st = play(m, r);
+  assert.equal(st.phase, 'result', '全員の票がそろったら進む'); assert.equal(st.rounds[0].zab.p0, 4);
+  assert.equal(st.deadline, st.start + L.result, '結果は時間で進む');
+  const d = G.duty(null, tbl(), st, st.deadline + G.TO_GRACE);
+  assert.equal(d && d.kind, 'to', '結果の時間切れは当番が書く');
+  r.to('result:0', st.deadline);
+  st = play(m, r); assert.equal(st.round, 1); assert.equal(st.phase, 'odai'); assert.equal(st.deadline, st.start + L.odai);
+  // 2ラウンド目: 回答・投票をそろえて quiz へ
+  const b0 = toAnswer(r, m, 1, st.start);
+  m.players.forEach((p, i) => r.ans(1, p, 'こたえ' + i, b0 + H));
+  st = play(m, r);
+  for (let i = 0; i < 3; i++) { r.to('reveal:1:' + i, st.start + L.reveal); st = play(m, r); }
+  r.vote(1, 'p0', 'p1', null, st.start + H); r.vote(1, 'p1', 'p0', null, st.start + H); r.vote(1, 'p2', 'p0', null, st.start + H);
+  st = play(m, r); assert.equal(st.phase, 'result');
+  r.to('result:1', st.deadline); st = play(m, r);
+  assert.equal(st.phase, 'quiz'); assert.equal(st.deadline, st.start + L.quiz, '意味当ては15秒のまま（おまけ・早締めなし）');
+  r.to('quiz:0', st.deadline); st = play(m, r);
+  assert.equal(st.phase, 'final');
+  // ふつうの meta・true 以外の値は今までどおり
+  for (const u of [undefined, false, 'yes', 1]) {
+    const m2 = meta(3); if (u !== undefined) m2.untimed = u;
+    const r2 = rec(); const c0 = toAnswer(r2, m2, 0, T0);
+    let s2 = play(m2, r2);
+    assert.equal(s2.untimed, false); assert.equal(s2.deadline, c0 + L.answer, 'untimed=' + u + ' は時間制限あり');
+    r2.to('answer:0', c0 + L.answer); s2 = play(m2, r2);
+    assert.equal(s2.phase, 'result', 'to が効く');
+  }
+});

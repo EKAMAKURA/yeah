@@ -30,6 +30,7 @@
         '.write': true,
         '.validate': "newData.hasChildren(['mode','family']) && " + enumOf('mode', MODES) + " && newData.child('family').isBoolean()",
         mode: { '.validate': true }, family: { '.validate': true },
+        untimed: { '.validate': 'newData.isBoolean()' }, // 時間制限なし（U1）
         guests: { $i: { '.validate': "newData.isString() && newData.val().length <= 24 && $i.matches(/^[0-9]$/)" } },
         $other: { '.validate': false },
       },
@@ -59,7 +60,7 @@
           meta: Object.assign({
             '.write': '!data.exists()',
             '.validate': "newData.hasChildren(['players','names','host','mode','parents','rounds','ver','createdAt']) && newData.child('players/2').exists() && !newData.child('players/" + E.MAX_PLAYERS + "').exists() && newData.child('host').isString() && " + enumOf('mode', MODES) + " && newData.child('rounds/1').exists() && !newData.child('rounds/2').exists() && newData.child('parents/1').exists() && newData.child('ver').isNumber() && newData.child('createdAt').val() === now",
-          }, only(['players', 'names', 'icons', 'host', 'mode', 'parents', 'rounds', 'quiz', 'ver', 'createdAt'])),
+          }, only(['players', 'names', 'icons', 'host', 'mode', 'parents', 'rounds', 'quiz', 'ver', 'createdAt'], { untimed: { '.validate': 'newData.isBoolean()' } })),
           join: { $pid: Object.assign({ '.write': once(), '.validate': "newData.hasChildren(['name','t']) && " + str('name', 24) + ' && ' + optStr('icon', 20) + ' && ' + tNow }, only(['name', 'icon', 't'])) },
           answers: {
             $r: {
@@ -105,6 +106,7 @@
       parents: arr(m.parents), rounds: arr(m.rounds).map((r) => Object.assign({}, r, { parts: arr(r && r.parts) })),
       ver: m.ver, createdAt: m.createdAt,
     };
+    if (m.untimed === true) meta.untimed = true; // 時間制限なし（U1）
     if (m.quiz) meta.quiz = Object.assign({}, m.quiz, { choices: arr(m.quiz.choices) });
     const byRound = (o) => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) if (/^[01]$/.test(k) && o[k]) out[Number(k)] = o[k]; return out; };
     return {
@@ -123,7 +125,7 @@
   function cleanSettings(s) {
     s = s || {};
     const guests = arr(s.guests).filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().slice(0, 12)).slice(0, MAX_GUESTS);
-    return { mode: MODES.includes(s.mode) ? s.mode : 'normal', family: s.family !== false, guests };
+    return { mode: MODES.includes(s.mode) ? s.mode : 'normal', family: s.family !== false, guests, untimed: s.untimed === true };
   }
   /** お題に入る家族の名前（既定の5つ＋ゲスト） */
   const familyNames = (settings) => O.FAMILY_DEFAULT.concat(cleanSettings(settings).guests);
@@ -179,6 +181,7 @@
       const names = {}, icons = {};
       for (const p of online) { names[p.pid] = p.name; if (p.icon) icons[p.pid] = p.icon; }
       const meta = { players, names, icons, host: pid, mode: st.mode, parents: [host, p2], rounds, ver: E.ENGINE_VER, createdAt: F.SERVER_TIME };
+      if (st.untimed) meta.untimed = true; // 時間制限なし（U1）
       if (kotos.length) meta.quiz = O.drawQuiz(D, kotos, rnd);
       const tid = F.newId();
       await db.put('tables/' + tid + '/meta', meta);
@@ -239,7 +242,7 @@
   function duty(tree, table, st, now) {
     if (!table || !st || st.stopped) return null;
     if (table.after) return typeof table.after.t === 'number' && now >= table.after.t + AFTER_STALL ? { kind: 'cleanup' } : null;
-    // 時間切れを先に（殿堂の書き込みがうまくいかなくても、進行は止めない）
+    // 時間切れを先に（殿堂の書き込みがうまくいかなくても、進行は止めない）。時間制限なしの回答・投票は deadline が null なので書かない（U1）
     if (st.deadline != null && now >= st.deadline + TO_GRACE) return { kind: 'to', i: table.log.length, f: st.mark, deadline: st.deadline };
     // 殿堂の条件を満たしたのに、まだ書かれていない回答
     for (let r = 0; r < st.rounds.length; r++) {

@@ -81,11 +81,11 @@
 ## 4. データの形（{家族キー}/yeah 以下）
 ```
 presence/{pid}                  {name, icon?, lastSeen}
-settings                        {mode: 'normal'|'koto'|'mix', family: bool, guests?: [名前…(12字・最大10人)]}
+settings                        {mode: 'normal'|'koto'|'mix', family: bool, guests?: [名前…(12字・最大10人)], untimed?: bool}   untimed は U1
 current                         tid
 custom/{id}                     {text(40字), by, name, t}         作る・消すだけ（上書き不可）
 hall/{key}                      {tid, r, odai, answer, name, by, zabuton, votes, original?, meaning?, t}   key=tid_r_pid。作る（current===tid のときだけ）・消すだけ
-tables/{tid}/meta               {players[pid], names{}, icons{}, host, mode, parents[2](席), rounds[2], quiz?, ver, createdAt}
+tables/{tid}/meta               {players[pid], names{}, icons{}, host, mode, parents[2](席), rounds[2], quiz?, untimed?: true, ver, createdAt}
    rounds[r] = {kind, text, parts:[{s, lot?, hole?}], n?, koto?, blanks?, type?, seed}
    quiz = {koto, choices:[番号×4], answer}
 tables/{tid}/join/{pid}         {name, icon?, t}
@@ -101,10 +101,10 @@ tables/{tid}/after              {k:'lobby'|'again', by, t}
 - 開演: meta（お題2つ・親・種・クイズ）を書く → current を取る（取れなければ自分の meta を消す）。
 - 殿堂の書き込み: 押して条件を満たした本人の端末が、hallMade と hall を書く。書けなかった分は、同じテーブルを見ている端末（duty）が補う（hallMade が無く条件を満たしているもの）。hallMade があれば二度書かない。
 - ルール:
-  - presence・settings の形（mode の列挙、guests は文字列）。current は `!data.exists() || !newData.exists()`・meta があること。
+  - presence・settings の形（mode の列挙、guests は文字列、untimed は真偽値）。current は `!data.exists() || !newData.exists()`・meta があること。
   - custom は作る・消すだけ（`!data.exists() || !newData.exists()`）、text 80 以内（UTF-16 で余裕を持たせる。正確な40字は画面で判定）。
   - hall は作る・消すだけ、作るのは `current === newData.tid` のとき、各項目の型と長さ。
-  - meta は一度だけ・3〜10人・mode の列挙・createdAt===now。
+  - meta は一度だけ・3〜10人・mode の列挙・createdAt===now・untimed は（あれば）真偽値。
   - join・answers・votes・quiz・stamps・hallVotes・log は一度だけ・`t === now`・`current === $tid`・after が無いこと。hallVotes・hallMade は after 後も可（after から current が消えるまで）。
   - r は 0|1、v{n} は `v[0-9]{1,2}`、answers.a は文字列1〜2個（各 40 以内）、votes.first/second は文字列（40以内）、quiz.c と stamps.s は 0..3、log の k は列挙・f は必須20字以内、hallVotes は `$pid !== $author`。決まっていない場所は拒否。
 
@@ -121,6 +121,7 @@ tables/{tid}/after              {k:'lobby'|'again', by, t}
 5. 殿堂（単体）: 条件の境界（3・4・5・10人、押せる人の数）、hallMade があれば書き直さない。
 6. 模擬RTDBで実ルール: 3人と10人で2ラウンド通し（まぜこぜ）、途中参加、同時投票が全部数えられる、開演・もう一度の同時押し、殿堂が一度だけ・current でないゲームには書けない、スタンプは一度だけ、決まっていない場所・形の違う記録の拒否（絵文字を含む回答は通る）、中止後に書けない、cleanup。
 7. 画面の通し（DOM 代役・3人）: 入口→待合室（モード・家族の名前・ゲスト）→お題→回答（しばりの文字数で送れない）→待ち（クイズ）→発表（スタンプ）→投票→結果（殿堂入り！）→2ラウンド→意味当て→最終結果→もう一度→中止、お題を追加、殿堂ページ、他人の回答の作者が投票前に出ない。
+8. 時間制限なし（U1）: 再生（回答・投票に締め切りなし＝deadline null・to が効かない・全員そろえば進む・お題発表/発表/結果/意味当ては時間で進む・true 以外の値や無い meta は今までどおり）、当番が to を書かない、ルール（settings・meta の untimed が真偽値以外なら拒否）、統合で時間制限なしの2ラウンド通し、画面の待合室の切り替え（ほかの設定を消さない）。
 
 ## 7. やらないこと
 - 写真でひとこと。下ネタの制限。今の有名人・キャラクターのお題。最終結果の画面での殿堂の推薦（原本どおり結果発表だけ）。
@@ -136,3 +137,8 @@ tables/{tid}/after              {k:'lobby'|'again', by, t}
 - M1 ルールの正規表現で {n,m} を使わない（`v[0-9][0-9]?`、`[a-z0-9]+` と長さの比較に置き換え）。M2 葉の階層にも「決まった子だけ」を足し、余計な子が拒否される試験を追加。M3 回答欄: Enter は送信、改行は入れない、入力欄に触れたら「これで出す」まで見えるようにする〔iPhone で要確認〕。M4 画面の試験はくじの乱数を固定（localhost の ?seed= だけ）して、しばり型の確認が毎回走るようにした。
 - L1 締め切り後の回答の表示と、締め切り後は送れないようにした。L2 回答後の表示は数えられる版。L3 文字は絵文字を割らずに切る。L5 締め切り前の to が無視される試験、after 後も殿堂入り！・殿堂が書ける試験。L6 殿堂入り！の二度押し防止は回答ごと、満員なら「次のゲームから」、書き直しをやめるボタン、穴あき配列の検査。
 - 見送り: L4 当番の3回の上限（手本と同じ作り。まれ）。L5 画面の試験の書き直し・途中参加・再読み込み・親不在（必須外）。
+
+## 11. 追加の決定（遊んだあとの変更）
+| # | 論点 | 決定 |
+|---|---|---|
+| U1 | 時間制限なしのモード（ユーザーの決定、2026-12-01） | 待合室の「時間制限: あり／なし（ゆっくり）」（settings.untimed → はじめるときに meta.untimed: true）。なしなら**人が考える・操作する場面＝回答（answer）と投票（vote）に締め切りなし**（deadline は null、`to` は書かれても効かない、当番も書かない）。全員そろったら進む既存の早締め（§3）だけで進む。**表示だけの場面＝お題発表（odai、ことわざの紹介を含む）・発表（reveal。「次の回答へ」は押さなくても進む）・結果発表（result）は今までどおり時間で自動**。**意味当てクイズ（quiz）も15秒のまま**: 座布団が動かないおまけで、全員そろったら締まる仕組みが無い（時間内は答えを変えられる作り）ため、締め切りを外すと止まってしまう。抜けた人がいると回答・投票で止まるので、全画面の「ゲームを中止して待合室に戻す」で戻る。meta.untimed が true 以外（無い・別の値）なら今までどおり。ENGINE_VER 2（古い版の画面とは同じ卓で遊べない）。Firebase ルールに settings.untimed・meta.untimed（真偽値）を足す（**貼り直しが要る**） |

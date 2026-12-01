@@ -179,7 +179,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
   'use strict';
   // ======== 設定 ========
   const DB_URL = 'https://kama-fam-games-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const VERSION = 'v1.0.0';
+  const VERSION = 'v1.1.0';
   const HOME_URL = '/';
   // =====================
   const F = window.FAMNET, E = window.YEN, G = window.GAME, O = window.YOD, Q = window.WAITQUIZ, D = window.YEAH_ODAI;
@@ -517,6 +517,9 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       const list = h('ul', { class: 'people two' });
       const modeBtns = ['normal', 'koto', 'mix'].map((m) => h('button', { onclick: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { mode: m }), 'set') }, MODE_NAME[m]));
       const famCb = h('input', { type: 'checkbox', onchange: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { family: famCb.checked }), 'set') });
+      // 時間制限なし（仕様 §11 U1）: 回答・投票は全員そろうまで待つ
+      const timeBtn = h('button', { onclick: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { untimed: !settings().untimed }), 'set') });
+      const timeNote = h('div', { class: 'note' });
       const chips = h('div', { class: 'chips' });
       const guestIn = h('input', { class: 'in', type: 'text', maxlength: 12, placeholder: 'ゲストの名前' });
       const addGuest = () => act(async () => {
@@ -550,7 +553,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
             h('label', { class: 'set' }, h('span', { text: '家族の名前をお題に入れる' }), famCb),
             h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, h('div', { class: 'note', text: 'お題に入る名前（ゲストは足せます）' }), chips, h('div', { class: 'inrow' }, guestIn, h('button', { class: 'btn sm', style: 'width:90px;flex:none', onclick: addGuest }, '足す'))),
             h('div', { class: 'set' }, h('span', { text: 'ラウンド' }), h('span', { text: '2回' })),
-            h('div', { class: 'set' }, h('span', { text: '回答の時間' }), h('span', { text: '45秒' })))),
+            h('div', { style: 'display:flex;flex-direction:column;gap:6px;border-top:2px solid var(--line2);padding-top:8px' }, h('div', { class: 'seg', style: 'grid-template-columns:1fr' }, timeBtn), timeNote))),
         h('div', { class: 'foot' }, startBtn,
           h('div', { class: 'note center', text: '待合室にいる誰でも「はじめる」を押せます。押した人が1ラウンド目の親です。' }),
           h('div', { class: 'navs' }, h('button', { onclick: () => goPage('hall') }, '殿堂を見る'), h('button', { class: 'k', onclick: () => goPage('custom') }, 'お題を追加')),
@@ -564,9 +567,12 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
         const s = settings();
         modeBtns.forEach((b, i) => b.classList.toggle('on', ['normal', 'koto', 'mix'][i] === s.mode));
         famCb.checked = s.family;
+        timeBtn.textContent = '時間制限: ' + (s.untimed ? 'なし（ゆっくり）' : 'あり');
+        timeBtn.classList.toggle('on', s.untimed);
+        timeNote.textContent = s.untimed ? '回答と投票は、全員がそろうまで待ちます（お題・発表・結果は時間で進みます）。抜けた人がいて止まったら「ゲームを中止」で戻れます。' : '回答45秒・投票20秒。';
         chips.replaceChildren(...O.FAMILY_DEFAULT.map((nm) => h('span', { class: 'chip def', text: nm })),
           ...s.guests.map((nm) => h('span', { class: 'chip' }, nm, h('button', { 'aria-label': nm + 'を消す', onclick: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { guests: settings().guests.filter((x) => x !== nm) }), 'set') }, '×'))));
-        startBtn.textContent = n > E.MAX_PLAYERS ? '10人までです（いま' + n + '人）' : n < E.MIN_PLAYERS ? 'あと' + (E.MIN_PLAYERS - n) + '人を待っています' : 'はじめる（' + n + '人・' + MODE_NAME[s.mode] + '）';
+        startBtn.textContent = n > E.MAX_PLAYERS ? '10人までです（いま' + n + '人）' : n < E.MIN_PLAYERS ? 'あと' + (E.MIN_PLAYERS - n) + '人を待っています' : 'はじめる（' + n + '人・' + MODE_NAME[s.mode] + (s.untimed ? '・ゆっくり' : '') + '）';
         startBtn.disabled = n < E.MIN_PLAYERS || n > E.MAX_PLAYERS;
       };
     });
@@ -646,6 +652,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     const left = h('div', { class: 'left' }), fill = h('i'), bar = h('div', { class: 'timebar' }, fill);
     let last = null;
     const upd = (deadline, beep) => {
+      if (deadline == null) { left.textContent = '時間制限なし'; fill.style.width = '100%'; last = null; return null; } // U1
       const ms = Math.max(0, deadline - serverNow()), sec = Math.ceil(ms / 1000);
       left.textContent = 'のこり ' + sec + '秒';
       fill.style.width = Math.max(0, Math.min(100, ms / total * 100)) + '%';
@@ -791,7 +798,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
         if (!ok) { toast('もう一度押してください'); return; }
         S.editAnswer[key] = false; S.screenKey = ''; render();
       }, 'answer') }, 'これで出す');
-      const expired = () => S.view.st && S.view.st.phase === 'answer' && serverNow() >= S.view.st.deadline;
+      const expired = () => S.view.st && S.view.st.phase === 'answer' && S.view.st.deadline != null && serverNow() >= S.view.st.deadline;
       const paint = () => {
         const a = draft.map((x) => x.trim());
         const cs = a.map((x) => O.countChars(x));
@@ -812,7 +819,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
             : h('div', { class: 'paper', style: 'padding:14px 16px 16px;gap:4px' }, h('div', { class: 'note', style: 'color:var(--shu);letter-spacing:3px', text: 'お題' }), odaiEl(round, 21)),
           h('div', { style: 'display:flex;flex-direction:column;gap:8px' },
             h('label', { class: 'field', text: round.kind === 'koto' ? '〇〇に入ることば' : 'あなたの回答' }), inputs,
-            h('div', { class: 'row note' }, h('span', { text: late ? '締め切りに間に合いませんでした' : '時間内なら書き直せます' }), counter), err),
+            h('div', { class: 'row note' }, h('span', { text: late ? '締め切りに間に合いませんでした' : st.untimed ? 'みんながそろうまで書き直せます' : '時間内なら書き直せます' }), counter), err),
           round.kind === 'koto' ? h('div', { class: 'paper', style: 'padding:12px 16px 16px;gap:4px' }, h('div', { class: 'note', style: 'color:var(--shu);letter-spacing:3px', text: 'できあがり' }), preview) : null,
           send),
         h('div', { class: 'foot' }, thinking, done ? h('button', { class: 'btn sub sm', onclick: () => { S.editAnswer[key] = false; S.screenKey = ''; render(); } }, '書き直しをやめる') : null, abortButton(table, st)));
@@ -835,7 +842,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       const mine = () => {
         const v = S.view, ar = v.table.answers[st.round];
         const vs = E.versions(ar && ar[S.me]).map((x) => Object.assign({}, x, { a: Array.isArray(x.a) ? x.a : Object.values(x.a || {}) }))
-          .filter((x) => x.t >= v.st.start && x.t < v.st.start + E.LIMIT.answer && O.validAnswer(D, round, x.a));
+          .filter((x) => x.t >= v.st.start && x.t < v.st.start + (v.st.untimed ? Infinity : E.LIMIT.answer) && O.validAnswer(D, round, x.a));
         const b = vs.sort((a, b) => b.t - a.t || b.n - a.n)[0];
         return b ? O.answerText(round, b.a) : '';
       };

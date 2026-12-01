@@ -58,7 +58,7 @@ function makeEnv(origin, errors, label) {
     history: { replaceState: () => { loc.hash = ''; } },
     navigator: {},
     confirm: () => true, prompt: () => {},
-    setTimeout, clearTimeout,
+    setTimeout, clearTimeout, clearInterval,
     setInterval: (f, ms) => { const t = setInterval(f, ms); timers.push(t); return t; },
     URL, URLSearchParams, TextEncoder, TextDecoder, crypto: globalThis.crypto, atob, btoa, fetch: localOnlyFetch, EventSource: LocalOnlyEventSource,
     addEventListener() {},
@@ -133,10 +133,18 @@ test('画面: 3人で 入口→待合室（まぜこぜ・ゲスト）→お題�
     typeIn(users[0].appEl.all().find((e) => e.tagName === 'INPUT' && e.getAttribute('placeholder') === 'ゲストの名前'), 'まさお');
     btn(users[0], /^足す$/).fire('click');
     await until(() => users.every((u) => has(u, /まさお/)), 'ゲストの共有');
+    // 時間制限（U1）: 切り替えが全員に共有され、ほかの設定（モード・ゲスト）は消えない。戻して今までどおりの時間ありで遊ぶ
+    assert.ok(users.every((u) => btn(u, /^時間制限: あり$/)), '既定は時間制限あり');
+    btn(users[0], /^時間制限: あり$/).fire('click');
+    await until(() => users.every((u) => has(u, /時間制限: なし（ゆっくり）/) && btn(u, /はじめる（3人・まぜこぜ・ゆっくり）/)), '時間制限なしの共有');
+    assert.ok(users.every((u) => has(u, /まさお/) && btn(u, /^まぜこぜ$/).classList.contains('on')), '時間制限を切り替えてもモード・ゲストはそのまま');
+    btn(users[1], /^時間制限: なし/).fire('click');
+    await until(() => users.every((u) => btn(u, /^時間制限: あり$/)), '時間制限ありに戻す');
     btn(users[2], /はじめる（3人・まぜこぜ）/).fire('click');
 
     const t1 = await until(() => view().table, '開始');
     assert.equal(t1.meta.mode, 'mix');
+    assert.equal(t1.meta.untimed, undefined, '時間制限ありなら meta に untimed は入らない');
     assert.ok(t1.meta.rounds.some((r) => r.kind === 'shibari'), 'しばり型のラウンドがある（種の固定が効いている）');
     let shibariChecked = false;
     for (let r = 0; r < 2; r++) {
@@ -232,6 +240,27 @@ test('画面: 3人で 入口→待合室（まぜこぜ・ゲスト）→お題�
     // 中止 → 待合室
     users[1].appEl.all().find((e) => e.tagName === 'BUTTON' && /ゲームを中止して待合室に戻す/.test(e.textContent)).fire('click');
     await until(() => users.every((u) => has(u, /あつまった人/)), '中止で待合室へ');
+    // 時間制限なし（U1）: 回答の画面に締め切りが無く、1時間たっても送れる。抜けた人がいても「ゲームを中止」で戻れる
+    btn(users[0], /^時間制限: あり$/).fire('click');
+    await until(() => users.every((u) => btn(u, /はじめる（3人・まぜこぜ・ゆっくり）/)), '時間制限なしの共有（2回目）');
+    btn(users[0], /はじめる（3人・まぜこぜ・ゆっくり）/).fire('click');
+    await until(() => view().table && view().table.meta.untimed === true, '時間制限なしで開始');
+    await timeUp(); // お題発表は時間で進む
+    await until(() => users.every((u) => has(u, /これで出す/) && has(u, /時間制限なし/)), '時間制限なしの回答の画面');
+    NOW += 3600e3;
+    await new Promise((r) => setTimeout(r, 1200));
+    assert.equal(view().st.phase, 'answer', '1時間たっても回答の場面のまま');
+    noJunk(users, '時間制限なしの回答');
+    const f0 = users[0].appEl.all().find((e) => (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA') && e.className.includes('ans'));
+    const rd = view().table.meta.rounds[0];
+    typeIn(f0, rd.kind === 'shibari' ? 'あ'.repeat(rd.n) : 'ゆっくり');
+    btn(users[0], /これで出す/).fire('click');
+    await until(() => has(users[0], /みんなを待っています/), '1時間後でも回答を出せる');
+    assert.equal(view().st.answered[pidOf(users[0])], true);
+    users[2].appEl.all().find((e) => e.tagName === 'BUTTON' && /ゲームを中止して待合室に戻す/.test(e.textContent)).fire('click');
+    await until(() => users.every((u) => has(u, /あつまった人/)), '時間制限なしでも中止で待合室へ');
+    btn(users[0], /^時間制限: なし/).fire('click');
+    await until(() => users.every((u) => btn(u, /^時間制限: あり$/)), '時間制限ありに戻す（2回目）');
     // お題を追加
     users[0].appEl.all().find((e) => e.tagName === 'BUTTON' && e.textContent === 'お題を追加').fire('click');
     await until(() => has(users[0], /登録したお題/), 'お題を追加の画面');

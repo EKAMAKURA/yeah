@@ -1325,10 +1325,12 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
   const isNode = typeof module !== 'undefined' && module.exports;
   const O = isNode ? require('./odai.js') : root.YOD;
 
-  const ENGINE_VER = 1;
+  const ENGINE_VER = 2; // 2: 時間制限なし（meta.untimed、仕様 §11 U1）（2026-12-01）
   const MIN_PLAYERS = 3, MAX_PLAYERS = 10, ROUNDS = 2, KOTO_COUNT = 100;
   const LIMIT = { odai: 10000, odaiKoto: 15000, answer: 45000, reveal: 10000, vote: 20000, result: 20000, quiz: 15000 };
   const KINDS = ['next', 'to'];
+  /** 時間制限なし（U1）で締め切りを外す場面（人が考える・操作する場面）。お題発表・発表・結果・意味当ては時間で進む */
+  const UNTIMED_PHASES = ['answer', 'vote'];
   const DATA = { kotowaza: { maxLenPerBlank: 10 } }; // validAnswer に渡す（ことわざの穴ごとの上限）
 
   /** 仕様 §3 の乱数（x = x*1664525+1013904223 mod 2^32） */
@@ -1395,7 +1397,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     const st = {
       phase: 'odai', round: 0, step: 0, start: meta.createdAt, stopped: null,
       P: [meta.players.slice()], names: Object.assign({}, meta.names || {}), parents: [], rounds: [], total: {},
-      answered: {}, voted: {}, quizResult: null, cur: null,
+      answered: {}, voted: {}, quizResult: null, cur: null, untimed: !!(meta && meta.untimed === true),
     };
     const bad = badMeta(meta);
     if (bad) { st.stopped = bad; return finish(st, meta); }
@@ -1407,7 +1409,8 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     const P = () => st.P[st.round];
     const inP = (pid) => P().includes(pid);
     const begin = (phase, t) => { st.phase = phase; st.start = t; };
-    const odaiLimit = (r) => (R[r].kind === 'koto' ? LIMIT.odaiKoto : LIMIT.odai);
+    // 回答・投票の締め切り（時間制限なしなら Infinity。U1）
+    const LA = st.untimed ? Infinity : LIMIT.answer, LV = st.untimed ? Infinity : LIMIT.vote;
 
     // ---- 回答 ----
     const validVersions = (pid) => versions(ansRec[st.round] && ansRec[st.round][pid])
@@ -1417,7 +1420,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     const answerClose = () => {
       let mx = -Infinity;
       for (const p of P()) {
-        const vs = validVersions(p).filter((v) => v.t < st.start + LIMIT.answer);
+        const vs = validVersions(p).filter((v) => v.t < st.start + LA);
         if (!vs.length) return null;
         mx = Math.max(mx, Math.min(...vs.map((v) => v.t)));
       }
@@ -1426,7 +1429,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     const finishAnswer = (t, early) => {
       const answers = {};
       for (const p of P()) {
-        const vs = validVersions(p).filter((v) => (early ? v.t <= t : v.t < st.start + LIMIT.answer));
+        const vs = validVersions(p).filter((v) => (early ? v.t <= t : v.t < st.start + LA));
         const b = latest(vs);
         if (b) answers[p] = b.a.map((x) => String(x).trim());
       }
@@ -1442,7 +1445,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     /** 有効な票（§2）。無効なら null */
     const voteOf = (pid) => {
       const v = voteRec[st.round] && voteRec[st.round][pid];
-      if (!v || typeof v.t !== 'number' || v.t < st.start || v.t >= st.start + LIMIT.vote) return null;
+      if (!v || typeof v.t !== 'number' || v.t < st.start || v.t >= st.start + LV) return null;
       const opts = optionsOf(pid);
       if (!opts.includes(v.first)) return null;
       const out = { first: v.first, t: v.t };
@@ -1513,6 +1516,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       const m = markNow();
       if (a.k === 'to') {
         const lim = limitOf(st, R);
+        if (lim === Infinity) continue; // 時間制限なし（U1）: to は効かない
         if (!lim || a.f !== m || a.t < st.start + lim) continue;
         if (st.phase === 'odai') begin('answer', a.t);
         else if (st.phase === 'answer') finishAnswer(a.t, false);
@@ -1529,14 +1533,16 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     settle(Infinity);
 
     // 画面用の途中経過
-    if (st.phase === 'answer') for (const p of P()) st.answered[p] = validVersions(p).some((v) => v.t < st.start + LIMIT.answer);
+    if (st.phase === 'answer') for (const p of P()) st.answered[p] = validVersions(p).some((v) => v.t < st.start + LA);
     if (st.phase === 'vote') for (const p of P()) st.voted[p] = !!voteOf(p);
     st.cur = cur;
     if (st.phase === 'final') st.standings = standings(st);
     return finish(st, meta);
   }
   const objArr = (o) => (o && typeof o === 'object' ? Object.keys(o).filter((k) => /^\d+$/.test(k)).sort((a, b) => a - b).map((k) => o[k]) : []);
+  /** 今の場面の制限時間（ms）。時間制限なしの回答・投票は Infinity、final は null */
   function limitOf(st, R) {
+    if (st.untimed && UNTIMED_PHASES.includes(st.phase)) return Infinity;
     if (st.phase === 'odai') return R[st.round].kind === 'koto' ? LIMIT.odaiKoto : LIMIT.odai;
     return LIMIT[st.phase] || null;
   }
@@ -1548,7 +1554,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
   function finish(st, meta) {
     st.mark = markOf(st);
     const lim = st.stopped ? null : limitOf(st, meta.rounds || []);
-    st.deadline = lim ? st.start + lim : null;
+    st.deadline = lim && Number.isFinite(lim) ? st.start + lim : null; // 時間制限なしの場面は null
     return st;
   }
 
@@ -1570,7 +1576,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     return { count, eligible: eligible.length, made: eligible.length > 0 && count * 2 >= eligible.length };
   }
 
-  const api = { ENGINE_VER, MIN_PLAYERS, MAX_PLAYERS, ROUNDS, LIMIT, KINDS, lcg, revealOrder, badMeta, versions, replay, standings, hallStatus };
+  const api = { ENGINE_VER, MIN_PLAYERS, MAX_PLAYERS, ROUNDS, LIMIT, KINDS, UNTIMED_PHASES, lcg, revealOrder, badMeta, versions, replay, standings, hallStatus };
   if (isNode) module.exports = api;
   else root.YEN = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1607,6 +1613,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
         '.write': true,
         '.validate': "newData.hasChildren(['mode','family']) && " + enumOf('mode', MODES) + " && newData.child('family').isBoolean()",
         mode: { '.validate': true }, family: { '.validate': true },
+        untimed: { '.validate': 'newData.isBoolean()' }, // 時間制限なし（U1）
         guests: { $i: { '.validate': "newData.isString() && newData.val().length <= 24 && $i.matches(/^[0-9]$/)" } },
         $other: { '.validate': false },
       },
@@ -1636,7 +1643,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
           meta: Object.assign({
             '.write': '!data.exists()',
             '.validate': "newData.hasChildren(['players','names','host','mode','parents','rounds','ver','createdAt']) && newData.child('players/2').exists() && !newData.child('players/" + E.MAX_PLAYERS + "').exists() && newData.child('host').isString() && " + enumOf('mode', MODES) + " && newData.child('rounds/1').exists() && !newData.child('rounds/2').exists() && newData.child('parents/1').exists() && newData.child('ver').isNumber() && newData.child('createdAt').val() === now",
-          }, only(['players', 'names', 'icons', 'host', 'mode', 'parents', 'rounds', 'quiz', 'ver', 'createdAt'])),
+          }, only(['players', 'names', 'icons', 'host', 'mode', 'parents', 'rounds', 'quiz', 'ver', 'createdAt'], { untimed: { '.validate': 'newData.isBoolean()' } })),
           join: { $pid: Object.assign({ '.write': once(), '.validate': "newData.hasChildren(['name','t']) && " + str('name', 24) + ' && ' + optStr('icon', 20) + ' && ' + tNow }, only(['name', 'icon', 't'])) },
           answers: {
             $r: {
@@ -1682,6 +1689,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       parents: arr(m.parents), rounds: arr(m.rounds).map((r) => Object.assign({}, r, { parts: arr(r && r.parts) })),
       ver: m.ver, createdAt: m.createdAt,
     };
+    if (m.untimed === true) meta.untimed = true; // 時間制限なし（U1）
     if (m.quiz) meta.quiz = Object.assign({}, m.quiz, { choices: arr(m.quiz.choices) });
     const byRound = (o) => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) if (/^[01]$/.test(k) && o[k]) out[Number(k)] = o[k]; return out; };
     return {
@@ -1700,7 +1708,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
   function cleanSettings(s) {
     s = s || {};
     const guests = arr(s.guests).filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().slice(0, 12)).slice(0, MAX_GUESTS);
-    return { mode: MODES.includes(s.mode) ? s.mode : 'normal', family: s.family !== false, guests };
+    return { mode: MODES.includes(s.mode) ? s.mode : 'normal', family: s.family !== false, guests, untimed: s.untimed === true };
   }
   /** お題に入る家族の名前（既定の5つ＋ゲスト） */
   const familyNames = (settings) => O.FAMILY_DEFAULT.concat(cleanSettings(settings).guests);
@@ -1756,6 +1764,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       const names = {}, icons = {};
       for (const p of online) { names[p.pid] = p.name; if (p.icon) icons[p.pid] = p.icon; }
       const meta = { players, names, icons, host: pid, mode: st.mode, parents: [host, p2], rounds, ver: E.ENGINE_VER, createdAt: F.SERVER_TIME };
+      if (st.untimed) meta.untimed = true; // 時間制限なし（U1）
       if (kotos.length) meta.quiz = O.drawQuiz(D, kotos, rnd);
       const tid = F.newId();
       await db.put('tables/' + tid + '/meta', meta);
@@ -1816,7 +1825,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
   function duty(tree, table, st, now) {
     if (!table || !st || st.stopped) return null;
     if (table.after) return typeof table.after.t === 'number' && now >= table.after.t + AFTER_STALL ? { kind: 'cleanup' } : null;
-    // 時間切れを先に（殿堂の書き込みがうまくいかなくても、進行は止めない）
+    // 時間切れを先に（殿堂の書き込みがうまくいかなくても、進行は止めない）。時間制限なしの回答・投票は deadline が null なので書かない（U1）
     if (st.deadline != null && now >= st.deadline + TO_GRACE) return { kind: 'to', i: table.log.length, f: st.mark, deadline: st.deadline };
     // 殿堂の条件を満たしたのに、まだ書かれていない回答
     for (let r = 0; r < st.rounds.length; r++) {
@@ -1839,7 +1848,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
   'use strict';
   // ======== 設定 ========
   const DB_URL = 'https://kama-fam-games-default-rtdb.asia-southeast1.firebasedatabase.app';
-  const VERSION = 'v1.0.0';
+  const VERSION = 'v1.1.0';
   const HOME_URL = '/';
   // =====================
   const F = window.FAMNET, E = window.YEN, G = window.GAME, O = window.YOD, Q = window.WAITQUIZ, D = window.YEAH_ODAI;
@@ -2177,6 +2186,9 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       const list = h('ul', { class: 'people two' });
       const modeBtns = ['normal', 'koto', 'mix'].map((m) => h('button', { onclick: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { mode: m }), 'set') }, MODE_NAME[m]));
       const famCb = h('input', { type: 'checkbox', onchange: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { family: famCb.checked }), 'set') });
+      // 時間制限なし（仕様 §11 U1）: 回答・投票は全員そろうまで待つ
+      const timeBtn = h('button', { onclick: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { untimed: !settings().untimed }), 'set') });
+      const timeNote = h('div', { class: 'note' });
       const chips = h('div', { class: 'chips' });
       const guestIn = h('input', { class: 'in', type: 'text', maxlength: 12, placeholder: 'ゲストの名前' });
       const addGuest = () => act(async () => {
@@ -2210,7 +2222,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
             h('label', { class: 'set' }, h('span', { text: '家族の名前をお題に入れる' }), famCb),
             h('div', { style: 'display:flex;flex-direction:column;gap:8px' }, h('div', { class: 'note', text: 'お題に入る名前（ゲストは足せます）' }), chips, h('div', { class: 'inrow' }, guestIn, h('button', { class: 'btn sm', style: 'width:90px;flex:none', onclick: addGuest }, '足す'))),
             h('div', { class: 'set' }, h('span', { text: 'ラウンド' }), h('span', { text: '2回' })),
-            h('div', { class: 'set' }, h('span', { text: '回答の時間' }), h('span', { text: '45秒' })))),
+            h('div', { style: 'display:flex;flex-direction:column;gap:6px;border-top:2px solid var(--line2);padding-top:8px' }, h('div', { class: 'seg', style: 'grid-template-columns:1fr' }, timeBtn), timeNote))),
         h('div', { class: 'foot' }, startBtn,
           h('div', { class: 'note center', text: '待合室にいる誰でも「はじめる」を押せます。押した人が1ラウンド目の親です。' }),
           h('div', { class: 'navs' }, h('button', { onclick: () => goPage('hall') }, '殿堂を見る'), h('button', { class: 'k', onclick: () => goPage('custom') }, 'お題を追加')),
@@ -2224,9 +2236,12 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
         const s = settings();
         modeBtns.forEach((b, i) => b.classList.toggle('on', ['normal', 'koto', 'mix'][i] === s.mode));
         famCb.checked = s.family;
+        timeBtn.textContent = '時間制限: ' + (s.untimed ? 'なし（ゆっくり）' : 'あり');
+        timeBtn.classList.toggle('on', s.untimed);
+        timeNote.textContent = s.untimed ? '回答と投票は、全員がそろうまで待ちます（お題・発表・結果は時間で進みます）。抜けた人がいて止まったら「ゲームを中止」で戻れます。' : '回答45秒・投票20秒。';
         chips.replaceChildren(...O.FAMILY_DEFAULT.map((nm) => h('span', { class: 'chip def', text: nm })),
           ...s.guests.map((nm) => h('span', { class: 'chip' }, nm, h('button', { 'aria-label': nm + 'を消す', onclick: () => act(() => G.Actions.patchSettings(S.db, S.tree && S.tree.settings, { guests: settings().guests.filter((x) => x !== nm) }), 'set') }, '×'))));
-        startBtn.textContent = n > E.MAX_PLAYERS ? '10人までです（いま' + n + '人）' : n < E.MIN_PLAYERS ? 'あと' + (E.MIN_PLAYERS - n) + '人を待っています' : 'はじめる（' + n + '人・' + MODE_NAME[s.mode] + '）';
+        startBtn.textContent = n > E.MAX_PLAYERS ? '10人までです（いま' + n + '人）' : n < E.MIN_PLAYERS ? 'あと' + (E.MIN_PLAYERS - n) + '人を待っています' : 'はじめる（' + n + '人・' + MODE_NAME[s.mode] + (s.untimed ? '・ゆっくり' : '') + '）';
         startBtn.disabled = n < E.MIN_PLAYERS || n > E.MAX_PLAYERS;
       };
     });
@@ -2306,6 +2321,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     const left = h('div', { class: 'left' }), fill = h('i'), bar = h('div', { class: 'timebar' }, fill);
     let last = null;
     const upd = (deadline, beep) => {
+      if (deadline == null) { left.textContent = '時間制限なし'; fill.style.width = '100%'; last = null; return null; } // U1
       const ms = Math.max(0, deadline - serverNow()), sec = Math.ceil(ms / 1000);
       left.textContent = 'のこり ' + sec + '秒';
       fill.style.width = Math.max(0, Math.min(100, ms / total * 100)) + '%';
@@ -2451,7 +2467,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
         if (!ok) { toast('もう一度押してください'); return; }
         S.editAnswer[key] = false; S.screenKey = ''; render();
       }, 'answer') }, 'これで出す');
-      const expired = () => S.view.st && S.view.st.phase === 'answer' && serverNow() >= S.view.st.deadline;
+      const expired = () => S.view.st && S.view.st.phase === 'answer' && S.view.st.deadline != null && serverNow() >= S.view.st.deadline;
       const paint = () => {
         const a = draft.map((x) => x.trim());
         const cs = a.map((x) => O.countChars(x));
@@ -2472,7 +2488,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
             : h('div', { class: 'paper', style: 'padding:14px 16px 16px;gap:4px' }, h('div', { class: 'note', style: 'color:var(--shu);letter-spacing:3px', text: 'お題' }), odaiEl(round, 21)),
           h('div', { style: 'display:flex;flex-direction:column;gap:8px' },
             h('label', { class: 'field', text: round.kind === 'koto' ? '〇〇に入ることば' : 'あなたの回答' }), inputs,
-            h('div', { class: 'row note' }, h('span', { text: late ? '締め切りに間に合いませんでした' : '時間内なら書き直せます' }), counter), err),
+            h('div', { class: 'row note' }, h('span', { text: late ? '締め切りに間に合いませんでした' : st.untimed ? 'みんながそろうまで書き直せます' : '時間内なら書き直せます' }), counter), err),
           round.kind === 'koto' ? h('div', { class: 'paper', style: 'padding:12px 16px 16px;gap:4px' }, h('div', { class: 'note', style: 'color:var(--shu);letter-spacing:3px', text: 'できあがり' }), preview) : null,
           send),
         h('div', { class: 'foot' }, thinking, done ? h('button', { class: 'btn sub sm', onclick: () => { S.editAnswer[key] = false; S.screenKey = ''; render(); } }, '書き直しをやめる') : null, abortButton(table, st)));
@@ -2495,7 +2511,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       const mine = () => {
         const v = S.view, ar = v.table.answers[st.round];
         const vs = E.versions(ar && ar[S.me]).map((x) => Object.assign({}, x, { a: Array.isArray(x.a) ? x.a : Object.values(x.a || {}) }))
-          .filter((x) => x.t >= v.st.start && x.t < v.st.start + E.LIMIT.answer && O.validAnswer(D, round, x.a));
+          .filter((x) => x.t >= v.st.start && x.t < v.st.start + (v.st.untimed ? Infinity : E.LIMIT.answer) && O.validAnswer(D, round, x.a));
         const b = vs.sort((a, b) => b.t - a.t || b.n - a.n)[0];
         return b ? O.answerText(round, b.a) : '';
       };

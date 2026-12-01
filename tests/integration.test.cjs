@@ -70,6 +70,7 @@ async function playThrough(cs, rnd) {
     const r = st.round, P = st.P[r];
     const mine = cs.filter((c) => P.includes(c.pid));
     if (st.phase === 'answer') {
+      if (table.meta.untimed) { assert.equal(st.deadline, null, '時間制限なしの回答に締め切りなし'); assert.equal(G.duty(cs[0].db.tree, table, st, NOW + 3600e3), null, '当番は書かない'); }
       await Promise.all(mine.map((c, i) => { c.n[r] = (c.n[r] || 0); return G.Actions.answer(c.db, table.id, r, c.pid, c.n[r]++, answerFor(table.meta.rounds[r], i)); }));
       continue;
     }
@@ -81,6 +82,7 @@ async function playThrough(cs, rnd) {
       continue;
     }
     if (st.phase === 'vote') {
+      if (table.meta.untimed) { assert.equal(st.deadline, null, '時間制限なしの投票に締め切りなし'); assert.equal(G.duty(cs[0].db.tree, table, st, NOW + 3600e3), null, '当番は書かない'); }
       await Promise.all(mine.map((c) => {
         const opts = st.cur.order.filter((a) => a !== c.pid);
         if (!opts.length) return null;
@@ -99,15 +101,26 @@ async function playThrough(cs, rnd) {
   throw new Error('終わらない');
 }
 
-for (const [n, mode] of [[3, 'mix'], [10, 'normal'], [4, 'koto']]) {
-  test(n + '人・' + mode + 'で2ラウンド通し（全員同じ状態・座布団の合計・同時投票が全部数えられる・スタンプ）', async () => {
+for (const [n, mode, untimed] of [[3, 'mix'], [10, 'normal'], [4, 'koto'], [5, 'mix', true]]) {
+  test(n + '人・' + mode + (untimed ? '・時間制限なし（U1）' : '') + 'で2ラウンド通し（全員同じ状態・座布団の合計・同時投票が全部数えられる・スタンプ）', async () => {
     const cs = Array.from({ length: n }, (_, i) => client('p' + i, '人' + i));
-    await cs[0].db.put('settings', { mode, family: true, guests: ['ゲストさん'] });
+    await cs[0].db.put('settings', { mode: untimed ? 'normal' : mode, family: true, guests: ['ゲストさん'] });
     const online = await join(cs);
     assert.equal(online.length, n);
+    if (untimed) {
+      await waitFor(() => cs[0].db.tree && cs[0].db.tree.settings, 'settings');
+      await G.Actions.patchSettings(cs[0].db, cs[0].db.tree.settings, { untimed: true });
+      await waitFor(() => cs[0].db.tree.settings.untimed === true, 'untimed');
+      await G.Actions.patchSettings(cs[0].db, cs[0].db.tree.settings, { mode });
+    }
     await waitFor(() => cs[0].db.tree && cs[0].db.tree.settings && cs[0].db.tree.settings.mode === mode, 'settings');
+    assert.equal(G.cleanSettings(cs[0].db.tree.settings).untimed, !!untimed, 'モードを変えても時間制限の設定は残る');
+    assert.deepEqual(G.cleanSettings(cs[0].db.tree.settings).guests, ['ゲストさん'], '時間制限を変えてもゲストは残る');
     const tid = await G.Actions.start(cs[0].db, cs[0].db.tree, online, cs[0].pid, D, seeded(n), NOW);
     assert.ok(tid);
+    await synced(cs);
+    assert.equal(view(cs[0]).table.meta.untimed === true, !!untimed, 'meta に時間制限なしが入る（ふつうは入らない）');
+    assert.equal(server().tables[tid].meta.untimed, untimed ? true : undefined);
     const { table, st } = await playThrough(cs, seeded(n + 1));
     for (const c of cs) assert.deepEqual(view(c).st.total, st.total, '全員の座布団が同じ');
     for (let r = 0; r < 2; r++) {
@@ -222,6 +235,15 @@ test('開演の同時押しで1つ。決まっていない場所・形の違う�
   await assert.rejects(db.put(T + '/log/a0', { p: 'a', k: 'next', t: now }), Dn, 'f が要る');
   await assert.rejects(db.put(T + '/log/a0', { p: 'a', k: 'skip', f: 'x', t: now }), Dn, '種類');
   await assert.rejects(db.put('settings', { mode: 'xx', family: true }), Dn);
+  // 時間制限なし（U1）は真偽値だけ
+  await assert.rejects(db.put('settings', { mode: 'normal', family: true, untimed: 'yes' }), Dn, 'settings.untimed は true/false');
+  await assert.rejects(db.put('settings/untimed', 1), Dn, 'settings.untimed は true/false');
+  await db.put('settings/untimed', false); await db.put('settings/untimed', true);
+  const goodMeta = { players: ['a', 'b', 'c'], names: { a: 'は' }, host: 'a', mode: 'normal', parents: [0, 1], rounds: [{ kind: 'normal' }, { kind: 'normal' }], ver: 2, createdAt: now };
+  await assert.rejects(db.put('tables/zzz/meta', Object.assign({}, goodMeta, { untimed: 'yes' })), Dn, 'meta.untimed は true/false');
+  await assert.rejects(db.put('tables/zzz/meta', Object.assign({}, goodMeta, { untimed: 1 })), Dn, 'meta.untimed は true/false');
+  await db.put('tables/zzy/meta', Object.assign({}, goodMeta, { untimed: true }));
+  await db.remove('tables/zzy');
   // 決まっていない子は葉の階層でも拒否（仕様 §4）
   await assert.rejects(db.put(T + '/log/a0', { p: 'a', k: 'next', f: 'reveal:0:0', t: now, junk: 'x' }), Dn, 'log に余計な子');
   await assert.rejects(db.put(T + '/answers/0/b/v0', { a: ['x'], t: now, junk: 'x' }), Dn, '回答に余計な子');

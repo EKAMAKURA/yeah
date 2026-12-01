@@ -6,10 +6,12 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const O = isNode ? require('./odai.js') : root.YOD;
 
-  const ENGINE_VER = 1;
+  const ENGINE_VER = 2; // 2: 時間制限なし（meta.untimed、仕様 §11 U1）（2026-12-01）
   const MIN_PLAYERS = 3, MAX_PLAYERS = 10, ROUNDS = 2, KOTO_COUNT = 100;
   const LIMIT = { odai: 10000, odaiKoto: 15000, answer: 45000, reveal: 10000, vote: 20000, result: 20000, quiz: 15000 };
   const KINDS = ['next', 'to'];
+  /** 時間制限なし（U1）で締め切りを外す場面（人が考える・操作する場面）。お題発表・発表・結果・意味当ては時間で進む */
+  const UNTIMED_PHASES = ['answer', 'vote'];
   const DATA = { kotowaza: { maxLenPerBlank: 10 } }; // validAnswer に渡す（ことわざの穴ごとの上限）
 
   /** 仕様 §3 の乱数（x = x*1664525+1013904223 mod 2^32） */
@@ -76,7 +78,7 @@
     const st = {
       phase: 'odai', round: 0, step: 0, start: meta.createdAt, stopped: null,
       P: [meta.players.slice()], names: Object.assign({}, meta.names || {}), parents: [], rounds: [], total: {},
-      answered: {}, voted: {}, quizResult: null, cur: null,
+      answered: {}, voted: {}, quizResult: null, cur: null, untimed: !!(meta && meta.untimed === true),
     };
     const bad = badMeta(meta);
     if (bad) { st.stopped = bad; return finish(st, meta); }
@@ -88,7 +90,8 @@
     const P = () => st.P[st.round];
     const inP = (pid) => P().includes(pid);
     const begin = (phase, t) => { st.phase = phase; st.start = t; };
-    const odaiLimit = (r) => (R[r].kind === 'koto' ? LIMIT.odaiKoto : LIMIT.odai);
+    // 回答・投票の締め切り（時間制限なしなら Infinity。U1）
+    const LA = st.untimed ? Infinity : LIMIT.answer, LV = st.untimed ? Infinity : LIMIT.vote;
 
     // ---- 回答 ----
     const validVersions = (pid) => versions(ansRec[st.round] && ansRec[st.round][pid])
@@ -98,7 +101,7 @@
     const answerClose = () => {
       let mx = -Infinity;
       for (const p of P()) {
-        const vs = validVersions(p).filter((v) => v.t < st.start + LIMIT.answer);
+        const vs = validVersions(p).filter((v) => v.t < st.start + LA);
         if (!vs.length) return null;
         mx = Math.max(mx, Math.min(...vs.map((v) => v.t)));
       }
@@ -107,7 +110,7 @@
     const finishAnswer = (t, early) => {
       const answers = {};
       for (const p of P()) {
-        const vs = validVersions(p).filter((v) => (early ? v.t <= t : v.t < st.start + LIMIT.answer));
+        const vs = validVersions(p).filter((v) => (early ? v.t <= t : v.t < st.start + LA));
         const b = latest(vs);
         if (b) answers[p] = b.a.map((x) => String(x).trim());
       }
@@ -123,7 +126,7 @@
     /** 有効な票（§2）。無効なら null */
     const voteOf = (pid) => {
       const v = voteRec[st.round] && voteRec[st.round][pid];
-      if (!v || typeof v.t !== 'number' || v.t < st.start || v.t >= st.start + LIMIT.vote) return null;
+      if (!v || typeof v.t !== 'number' || v.t < st.start || v.t >= st.start + LV) return null;
       const opts = optionsOf(pid);
       if (!opts.includes(v.first)) return null;
       const out = { first: v.first, t: v.t };
@@ -194,6 +197,7 @@
       const m = markNow();
       if (a.k === 'to') {
         const lim = limitOf(st, R);
+        if (lim === Infinity) continue; // 時間制限なし（U1）: to は効かない
         if (!lim || a.f !== m || a.t < st.start + lim) continue;
         if (st.phase === 'odai') begin('answer', a.t);
         else if (st.phase === 'answer') finishAnswer(a.t, false);
@@ -210,14 +214,16 @@
     settle(Infinity);
 
     // 画面用の途中経過
-    if (st.phase === 'answer') for (const p of P()) st.answered[p] = validVersions(p).some((v) => v.t < st.start + LIMIT.answer);
+    if (st.phase === 'answer') for (const p of P()) st.answered[p] = validVersions(p).some((v) => v.t < st.start + LA);
     if (st.phase === 'vote') for (const p of P()) st.voted[p] = !!voteOf(p);
     st.cur = cur;
     if (st.phase === 'final') st.standings = standings(st);
     return finish(st, meta);
   }
   const objArr = (o) => (o && typeof o === 'object' ? Object.keys(o).filter((k) => /^\d+$/.test(k)).sort((a, b) => a - b).map((k) => o[k]) : []);
+  /** 今の場面の制限時間（ms）。時間制限なしの回答・投票は Infinity、final は null */
   function limitOf(st, R) {
+    if (st.untimed && UNTIMED_PHASES.includes(st.phase)) return Infinity;
     if (st.phase === 'odai') return R[st.round].kind === 'koto' ? LIMIT.odaiKoto : LIMIT.odai;
     return LIMIT[st.phase] || null;
   }
@@ -229,7 +235,7 @@
   function finish(st, meta) {
     st.mark = markOf(st);
     const lim = st.stopped ? null : limitOf(st, meta.rounds || []);
-    st.deadline = lim ? st.start + lim : null;
+    st.deadline = lim && Number.isFinite(lim) ? st.start + lim : null; // 時間制限なしの場面は null
     return st;
   }
 
@@ -251,7 +257,7 @@
     return { count, eligible: eligible.length, made: eligible.length > 0 && count * 2 >= eligible.length };
   }
 
-  const api = { ENGINE_VER, MIN_PLAYERS, MAX_PLAYERS, ROUNDS, LIMIT, KINDS, lcg, revealOrder, badMeta, versions, replay, standings, hallStatus };
+  const api = { ENGINE_VER, MIN_PLAYERS, MAX_PLAYERS, ROUNDS, LIMIT, KINDS, UNTIMED_PHASES, lcg, revealOrder, badMeta, versions, replay, standings, hallStatus };
   if (isNode) module.exports = api;
   else root.YEN = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
