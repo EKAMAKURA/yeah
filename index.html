@@ -1342,7 +1342,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
 
   /** meta が正しくなければ理由の文字列 */
   function badMeta(meta) {
-    const ps = meta.players, n = ps.length;
+    const ps = Array.from(meta.players), n = ps.length; // Array.from で穴あきの配列も検査する
     if (n < MIN_PLAYERS || n > MAX_PLAYERS || new Set(ps).size !== n || !ps.every((p) => typeof p === 'string' && p)) return '参加者';
     const R = meta.rounds;
     if (!Array.isArray(R) || R.length !== ROUNDS) return 'お題';
@@ -1598,9 +1598,11 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     const optStr = (p, max) => "(!newData.child('" + p + "').exists() || (" + str(p, max) + '))';
     const enumOf = (p, vals) => '(' + vals.map((v) => "newData.child('" + p + "').val() === " + JSON.stringify(v)).join(' || ') + ')';
     const rOk = "($r === '0' || $r === '1')";
-    const vOk = '$v.matches(/^v[0-9]{1,2}$/)';
+    const vOk = '$v.matches(/^v[0-9][0-9]?$/)'; // 版は v0〜v99（RTDB の正規表現で {n,m} を使わない）
+    /** 決まった子だけを許す（ほかの子は拒否。仕様 §4「決まっていない場所は拒否」） */
+    const only = (names, extra) => { const o = {}; for (const n of names) o[n] = { '.validate': true }; o.$other = { '.validate': false }; return Object.assign(o, extra || {}); };
     return {
-      presence: { $pid: { '.write': true, '.validate': "newData.hasChildren(['name','lastSeen']) && " + str('name', 12) + " && newData.child('lastSeen').isNumber() && " + optStr('icon', 20) } },
+      presence: { $pid: Object.assign({ '.write': true, '.validate': "newData.hasChildren(['name','lastSeen']) && " + str('name', 12) + " && newData.child('lastSeen').isNumber() && " + optStr('icon', 20) }, only(['name', 'lastSeen', 'icon'])) },
       settings: {
         '.write': true,
         '.validate': "newData.hasChildren(['mode','family']) && " + enumOf('mode', MODES) + " && newData.child('family').isBoolean()",
@@ -1614,54 +1616,54 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       },
       // 家族が追加したお題（作る・消すだけ。上書き不可）
       custom: {
-        $id: {
+        $id: Object.assign({
           '.write': '!data.exists() || !newData.exists()',
-          '.validate': "$id.matches(/^[a-z0-9]{4,30}$/) && newData.hasChildren(['text','by','name','t']) && " + str('text', 80) + " && newData.child('text').val().length >= 1 && " + str('by', 40) + ' && ' + str('name', 24) + ' && ' + tNow,
-        },
+          '.validate': "$id.matches(/^[a-z0-9]+$/) && $id.length >= 4 && $id.length <= 30 && newData.hasChildren(['text','by','name','t']) && " + str('text', 80) + " && newData.child('text').val().length >= 1 && " + str('by', 40) + ' && ' + str('name', 24) + ' && ' + tNow,
+        }, only(['text', 'by', 'name', 't'])),
       },
       // 殿堂（作るのは current のゲームの分だけ。消すのは自由）
       hall: {
-        $key: {
+        $key: Object.assign({
           '.write': '!data.exists() || !newData.exists()',
-          '.validate': "$key.matches(/^[A-Za-z0-9_-]{4,80}$/) && newData.hasChildren(['tid','r','odai','answer','name','by','zabuton','votes','t']) && root.child('" + base + "/current').val() === newData.child('tid').val() && " +
+          '.validate': "$key.matches(/^[a-z0-9_]+$/) && $key.length >= 4 && $key.length <= 80 && newData.hasChildren(['tid','r','odai','answer','name','by','zabuton','votes','t']) && root.child('" + base + "/current').val() === newData.child('tid').val() && " +
             str('tid', 40) + ' && ' + enumOf('r', [0, 1]) + ' && ' + str('odai', 200) + ' && ' + str('answer', 80) + ' && ' + str('name', 24) + ' && ' + str('by', 40) +
             " && newData.child('zabuton').isNumber() && newData.child('votes').isNumber() && " + optStr('original', 60) + ' && ' + optStr('meaning', 200) + ' && ' + tNow,
-        },
+        }, only(['tid', 'r', 'odai', 'answer', 'name', 'by', 'zabuton', 'votes', 'original', 'meaning', 't'])),
       },
       tables: {
         $tid: {
           '.write': '!newData.exists()', // テーブルごと消す（中止・片付け）だけ
-          meta: {
+          meta: Object.assign({
             '.write': '!data.exists()',
-            '.validate': "newData.hasChildren(['players','names','host','mode','parents','rounds','ver','createdAt']) && newData.child('players/2').exists() && !newData.child('players/" + E.MAX_PLAYERS + "').exists() && newData.child('host').isString() && " + enumOf('mode', MODES) + " && newData.child('rounds/1').exists() && newData.child('parents/1').exists() && newData.child('ver').isNumber() && newData.child('createdAt').val() === now",
-          },
-          join: { $pid: { '.write': once(), '.validate': "newData.hasChildren(['name','t']) && " + str('name', 24) + ' && ' + optStr('icon', 20) + ' && ' + tNow } },
+            '.validate': "newData.hasChildren(['players','names','host','mode','parents','rounds','ver','createdAt']) && newData.child('players/2').exists() && !newData.child('players/" + E.MAX_PLAYERS + "').exists() && newData.child('host').isString() && " + enumOf('mode', MODES) + " && newData.child('rounds/1').exists() && !newData.child('rounds/2').exists() && newData.child('parents/1').exists() && newData.child('ver').isNumber() && newData.child('createdAt').val() === now",
+          }, only(['players', 'names', 'icons', 'host', 'mode', 'parents', 'rounds', 'quiz', 'ver', 'createdAt'])),
+          join: { $pid: Object.assign({ '.write': once(), '.validate': "newData.hasChildren(['name','t']) && " + str('name', 24) + ' && ' + optStr('icon', 20) + ' && ' + tNow }, only(['name', 'icon', 't'])) },
           answers: {
             $r: {
               $pid: {
-                $v: {
+                $v: Object.assign({
                   '.write': once(rOk + ' && ' + vOk),
-                  '.validate': "newData.hasChildren(['a','t']) && " + tNow + " && newData.child('a/0').isString() && newData.child('a/0').val().length <= 40 && (!newData.child('a/1').exists() || (newData.child('a/1').isString() && newData.child('a/1').val().length <= 40)) && !newData.child('a/2').exists()",
-                },
+                  '.validate': "newData.hasChildren(['a','t']) && " + tNow + " && newData.child('a/0').isString() && newData.child('a/0').val().length <= 40 && (!newData.child('a/1').exists() || (newData.child('a/1').isString() && newData.child('a/1').val().length <= 40))",
+                }, only(['t'], { a: only(['0', '1']) })),
               },
             },
           },
-          votes: { $r: { $pid: { '.write': once(rOk), '.validate': "newData.hasChildren(['first','t']) && " + str('first', 40) + ' && ' + optStr('second', 40) + ' && ' + tNow } } },
-          quiz: { $pid: { $v: { '.write': once(vOk), '.validate': "newData.hasChildren(['c','t']) && " + enumOf('c', [0, 1, 2, 3]) + ' && ' + tNow } } },
-          stamps: { $r: { $author: { $pid: { '.write': once(rOk), '.validate': "newData.hasChildren(['s','t']) && " + enumOf('s', [0, 1, 2, 3]) + ' && ' + tNow } } } },
+          votes: { $r: { $pid: Object.assign({ '.write': once(rOk), '.validate': "newData.hasChildren(['first','t']) && " + str('first', 40) + ' && ' + optStr('second', 40) + ' && ' + tNow }, only(['first', 'second', 't'])) } },
+          quiz: { $pid: { $v: Object.assign({ '.write': once(vOk), '.validate': "newData.hasChildren(['c','t']) && " + enumOf('c', [0, 1, 2, 3]) + ' && ' + tNow }, only(['c', 't'])) } },
+          stamps: { $r: { $author: { $pid: Object.assign({ '.write': once(rOk), '.validate': "newData.hasChildren(['s','t']) && " + enumOf('s', [0, 1, 2, 3]) + ' && ' + tNow }, only(['s', 't'])) } } },
           // 殿堂入り！（本人以外・1回）と、殿堂に書いた印。after のあとも current のあいだは書ける
-          hallVotes: { $r: { $author: { $pid: { '.write': '!data.exists() && ' + cur + ' && ' + rOk + ' && $pid !== $author', '.validate': "newData.hasChildren(['t']) && " + tNow } } } },
-          hallMade: { $r: { $author: { '.write': '!data.exists() && ' + cur + ' && ' + rOk, '.validate': "newData.hasChildren(['t']) && " + tNow } } },
+          hallVotes: { $r: { $author: { $pid: Object.assign({ '.write': '!data.exists() && ' + cur + ' && ' + rOk + ' && $pid !== $author', '.validate': "newData.hasChildren(['t']) && " + tNow }, only(['t'])) } } },
+          hallMade: { $r: { $author: Object.assign({ '.write': '!data.exists() && ' + cur + ' && ' + rOk, '.validate': "newData.hasChildren(['t']) && " + tNow }, only(['t'])) } },
           log: {
-            $i: {
+            $i: Object.assign({
               '.write': once('$i.matches(/^a[0-9]+$/)'),
               '.validate': "newData.hasChildren(['p','k','f','t']) && " + tNow + ' && ' + str('p', 40) + ' && ' + enumOf('k', E.KINDS) + ' && ' + str('f', 20),
-            },
+            }, only(['p', 'k', 'f', 't'])),
           },
-          after: {
+          after: Object.assign({
             '.write': '!data.exists() && ' + cur,
             '.validate': "newData.hasChildren(['k','by','t']) && " + tNow + ' && ' + enumOf('k', ['lobby', 'again']) + " && newData.child('by').isString()",
-          },
+          }, only(['k', 'by', 't'])),
           $other: { '.validate': false },
         },
       },
@@ -1702,13 +1704,15 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
   }
   /** お題に入る家族の名前（既定の5つ＋ゲスト） */
   const familyNames = (settings) => O.FAMILY_DEFAULT.concat(cleanSettings(settings).guests);
+  /** 文字（コードポイント）で切る。絵文字を途中で割らない */
+  const cut = (s, n) => Array.from(String(s)).slice(0, n).join('');
   /** 殿堂に残す1件 */
   function hallEntry(D, table, st, r, author) {
     const round = table.meta.rounds[r], res = st.rounds[r];
     const hv = (table.hallVotes[r] && table.hallVotes[r][author]) || {};
     const e = {
       tid: table.id, r, odai: round.kind === 'koto' ? round.parts.map((p) => p.s).join('') : round.text,
-      answer: O.answerText(round, res.answers[author]).slice(0, 40), name: String(st.names[author] || '').slice(0, 12), by: author,
+      answer: cut(O.answerText(round, res.answers[author]), 40), name: cut(st.names[author] || '', 12), by: author,
       zabuton: res.zab[author] || 0, votes: E.hallStatus(st, r, author, hv).count, t: F.SERVER_TIME,
     };
     if (round.kind === 'koto' && D) { const it = D.kotowaza.items[round.koto]; e.original = it.original; e.meaning = it.meaning; }
@@ -1780,7 +1784,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       return a || b;
     },
     removeHall: (db, key) => db.remove('hall/' + key),
-    addCustom: (db, text, pid, name) => db.put('custom/' + F.newId(), { text: String(text).trim().slice(0, MAX_CUSTOM), by: pid, name: String(name).slice(0, 12), t: F.SERVER_TIME }),
+    addCustom: (db, text, pid, name) => db.put('custom/' + F.newId(), { text: cut(String(text).trim(), MAX_CUSTOM), by: pid, name: cut(name, 12), t: F.SERVER_TIME }),
     removeCustom: (db, id) => db.remove('custom/' + id),
     /** 記録（next・to）を i 番に書く */
     act: (db, tid, i, a) => tryPut(db, 'tables/' + tid + '/log/a' + i, { p: a.p, k: a.k, f: a.f, t: F.SERVER_TIME }),
@@ -1900,6 +1904,9 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     return p;
   }
   function rnd() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+  // 試験用: localhost で ?seed= を付けたときだけ、くじの乱数を固定する（本番では効かない）
+  const seedParam = params.get('seed');
+  const lotRnd = seedParam && isLocal(location.hostname) ? E.lcg(Number(seedParam) >>> 0) : rnd;
 
   // ---- 状態 ----
   const S = {
@@ -2184,7 +2191,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       const startBtn = h('button', { class: 'btn', onclick: () => act(async () => {
         const on = online();
         if (!on.some((p) => p.pid === S.me)) on.push({ pid: S.me, name: S.name, icon: S.icon });
-        const r = await G.Actions.start(S.db, S.tree, on, S.me, D, rnd, serverNow());
+        const r = await G.Actions.start(S.db, S.tree, on, S.me, D, lotRnd, serverNow());
         if (r === false) toast('ほかの人が先にはじめました');
       }, 'start') }, 'はじめる');
       const shareBtn = h('button', { class: 'pill', style: 'border:0', onclick: () => {
@@ -2413,7 +2420,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
     const editing = S.editAnswer[key];
     if (done && !editing) return renderAnswered(table, st, key);
     const late = !done && myVersions(table, r) > 0; // 書けたが締め切り後
-    return show(key + ':form', (root) => {
+    return show(key + ':form:' + (late ? 'late' : ''), (root) => {
       const tm = timer(E.LIMIT.answer);
       const blanks = round.kind === 'koto' ? round.blanks : 1;
       const draft = S.draft[key] || (S.draft[key] = Array(blanks).fill(''));
@@ -2423,7 +2430,14 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
         const el = round.kind === 'koto' ? h('input', { class: 'in ans', type: 'text', style: 'height:60px;font-size:24px', value: draft[i], enterkeyhint: 'done' })
           : h('textarea', { class: 'in ans', rows: 2, enterkeyhint: 'done' });
         if (el.tagName === 'TEXTAREA') el.value = draft[i];
-        el.addEventListener('input', () => { draft[i] = el.value; paint(); });
+        el.addEventListener('input', () => {
+          if (/\n/.test(el.value)) el.value = el.value.replace(/\s*\n\s*/g, ' '); // 改行は入れない（発表で崩れるため）
+          draft[i] = el.value; paint();
+        });
+        // Enter は改行ではなく送信（変換中は除く）
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { if (e.preventDefault) e.preventDefault(); if (!send.disabled) send.click(); } });
+        // キーボードが出ても「これで出す」が隠れないよう、ボタンまで見えるようにする〔iPhone で要確認〕
+        el.addEventListener('focus', () => setTimeout(() => { if (send.scrollIntoView) send.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 350));
         inputs.push(el);
       }
       const thinking = h('div', { style: 'font-weight:900' });
@@ -2437,12 +2451,13 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
         if (!ok) { toast('もう一度押してください'); return; }
         S.editAnswer[key] = false; S.screenKey = ''; render();
       }, 'answer') }, 'これで出す');
+      const expired = () => S.view.st && S.view.st.phase === 'answer' && serverNow() >= S.view.st.deadline;
       const paint = () => {
         const a = draft.map((x) => x.trim());
         const cs = a.map((x) => O.countChars(x));
         counter.textContent = blanks === 1 ? cs[0] + ' / ' + max + '文字' : cs.map((c) => c + '/' + max).join('・') + '文字';
         const ok = O.validAnswer(D, round, a);
-        send.disabled = !ok;
+        send.disabled = !ok || expired();
         err.textContent = round.kind === 'shibari' && cs[0] && cs[0] !== round.n ? 'ちょうど ' + round.n + ' 文字にしてください（いま ' + cs[0] + ' 文字）' : cs.some((c) => c > max) ? max + '文字までです' : '';
         if (round.kind === 'koto') {
           preview.replaceChildren(); let i = 0;
@@ -2460,10 +2475,11 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
             h('div', { class: 'row note' }, h('span', { text: late ? '締め切りに間に合いませんでした' : '時間内なら書き直せます' }), counter), err),
           round.kind === 'koto' ? h('div', { class: 'paper', style: 'padding:12px 16px 16px;gap:4px' }, h('div', { class: 'note', style: 'color:var(--shu);letter-spacing:3px', text: 'できあがり' }), preview) : null,
           send),
-        h('div', { class: 'foot' }, thinking, abortButton(table, st)));
+        h('div', { class: 'foot' }, thinking, done ? h('button', { class: 'btn sub sm', onclick: () => { S.editAnswer[key] = false; S.screenKey = ''; render(); } }, '書き直しをやめる') : null, abortButton(table, st)));
       S.tick = () => {
         const v = S.view; if (!v.st || v.st.phase !== 'answer') return;
         tm.upd(v.st.deadline, true);
+        if (expired()) send.disabled = true;
         const P = v.st.P[v.st.round];
         thinking.textContent = '考え中 あと' + P.filter((p) => !v.st.answered[p]).length + '人';
       };
@@ -2475,7 +2491,14 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
       const tm = timer(E.LIMIT.answer);
       const grid = h('div');
       const round = roundOf(table, st);
-      const mine = () => { const vs = E.versions(table.answers[st.round] && S.view.table.answers[st.round] && S.view.table.answers[st.round][S.me]); const b = vs.sort((a, b) => b.t - a.t || b.n - a.n)[0]; return b ? O.answerText(round, Array.isArray(b.a) ? b.a : Object.values(b.a)) : ''; };
+      // 数えられる版（再生と同じ条件: 形が正しい・開始以降・締め切り前の最後の版）
+      const mine = () => {
+        const v = S.view, ar = v.table.answers[st.round];
+        const vs = E.versions(ar && ar[S.me]).map((x) => Object.assign({}, x, { a: Array.isArray(x.a) ? x.a : Object.values(x.a || {}) }))
+          .filter((x) => x.t >= v.st.start && x.t < v.st.start + E.LIMIT.answer && O.validAnswer(D, round, x.a));
+        const b = vs.sort((a, b) => b.t - a.t || b.n - a.n)[0];
+        return b ? O.answerText(round, b.a) : '';
+      };
       const mineEl = h('div', { class: 'head', style: 'font-size:22px;word-break:break-all' });
       put(root, topBar(roundPill(st)),
         h('div', { class: 'row', style: 'padding:0 20px 8px' }, h('div', { class: 'note', text: '回答を出しました' }), tm.left), tm.bar,
@@ -2618,7 +2641,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
         else if (res.P.includes(S.me)) {
           right = hbs[a] = h('button', { class: 'hb', onclick: () => act(async () => {
             await G.Actions.hallVote(S.db, table.id, r, a, S.me);
-          }, 'hv') }, '殿堂入り！');
+          }, 'hv:' + a) }, '殿堂入り！');
         }
         return h('div', { class: 'res' },
           h('div', { class: 'l' }, h('div', { class: 'a', text: O.answerText(round, res.answers[a]) }), h('div', { class: 'who' }, h('span', { text: nameOf(st, a) }), zs)),
@@ -2698,7 +2721,7 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
         const on = online();
         if (!on.some((p) => p.pid === S.me)) on.push({ pid: S.me, name: S.name, icon: S.icon });
         if (k === 'again' && (on.length < E.MIN_PLAYERS || on.length > E.MAX_PLAYERS)) { toast(E.MIN_PLAYERS + '〜' + E.MAX_PLAYERS + '人で遊べます（いま' + on.length + '人）。待合室へ戻ってください', true); return; }
-        const r = await G.Actions.after(S.db, S.tree, table.id, k, S.me, on, D, rnd, serverNow());
+        const r = await G.Actions.after(S.db, S.tree, table.id, k, S.me, on, D, lotRnd, serverNow());
         if (r === false) toast('ほかの人が先に選びました');
       }, 'after');
       const againBtn = h('button', { class: 'btn', onclick: () => choose('again') }, 'もう一度');
@@ -2731,13 +2754,17 @@ textarea.in { height: auto; padding: 12px 14px; line-height: 1.5; resize: none; 
   function renderWatch(table, st) {
     const round = roundOf(table, st);
     const joined = !!(table.join && table.join[S.me]);
+    // 2ラウンド目に入れるか（開始時の人数＋自分より早く join した人が10人未満）
+    const mj = joined && table.join[S.me];
+    const before = mj ? Object.entries(table.join).filter(([p, x]) => p !== S.me && x && typeof x.t === 'number' && !st.P[0].includes(p) && (x.t < mj.t || (x.t === mj.t && p < S.me))).length : 0;
+    const full = joined && st.P[0].length + before >= E.MAX_PLAYERS;
     const PH = { odai: 'お題発表', answer: '回答中', reveal: '発表中', vote: '投票中', result: '結果発表', quiz: '意味当てクイズ' };
     return show('watch:' + table.id + ':' + st.mark + ':' + joined, (root) => {
       put(root, topBar(roundPill(st)), h('main', null,
         h('div', { class: 'head', style: 'font-size:24px', text: '観戦中' }),
         h('div', { class: 'card' },
           h('div', { text: 'いま ' + st.P[st.round].length + '人で遊んでいます（' + PH[st.phase] + '）。' }),
-          st.round === 0 ? (joined ? h('div', { style: 'font-weight:900;color:var(--murasaki)', text: '2ラウンド目から参加します。そのまま待っていてください。' })
+          st.round === 0 ? (joined ? h('div', { style: 'font-weight:900;color:var(--murasaki)', text: full ? '10人そろっているので、次のゲームから参加です。' : '2ラウンド目から参加します。そのまま待っていてください。' })
             : h('button', { class: 'btn', onclick: () => act(async () => { const ok = await G.Actions.join(S.db, table.id, S.me, S.name, S.icon); if (!ok) toast('参加できませんでした'); }, 'join') }, '2ラウンド目から参加する'))
             : h('div', { class: 'note', text: '途中参加は次のゲームからです。' })),
         h('div', { class: 'paper' }, h('div', { class: 'note', style: 'color:var(--shu);letter-spacing:3px', text: 'お題' }), odaiEl(round, 22))),
