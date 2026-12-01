@@ -63,6 +63,8 @@ test('回答の時間切れ: 未回答は発表に出ない。締め切り後の
   let a0 = toAnswer(r, m, 0, T0);
   r.ans(0, 'p0', 'いち', a0 + 1); r.ans(0, 'p1', 'に', a0 + 2);
   r.ans(0, 'p2', 'おそい', a0 + L.answer);    // 締め切りちょうど → 数えない
+  r.to('answer:0', a0 + L.answer - 1);        // 締め切り前の to → 無視
+  assert.equal(play(m, r).phase, 'answer', '締め切り前の to は無視');
   r.to('answer:0', a0 + L.answer + 1500);
   let st = play(m, r);
   assert.equal(st.phase, 'reveal');

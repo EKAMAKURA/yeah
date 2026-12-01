@@ -89,8 +89,14 @@ test('画面: 3人で 入口→待合室（まぜこぜ・ゲスト）→お題�
   const db = encodeURIComponent('http://127.0.0.1:' + dbPort);
   const errors = [];
   const names = ['はは', 'ちち', 'むすめ'];
+  // くじの乱数を固定して、ふつうのラウンドが必ず「しばり型」になる種を選ぶ（画面は localhost の ?seed= で乱数を固定できる）
+  const D = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'odai.json'), 'utf8'));
+  const O = require('../src/odai.js'), E = require('../src/engine.js');
+  let SEED = 0;
+  for (let s = 1; s < 5000 && !SEED; s++) if (O.drawRounds(D, 'mix', { family: true, names: O.FAMILY_DEFAULT.concat(['まさお']), customs: [] }, E.lcg(s)).some((r) => r.kind === 'shibari')) SEED = s;
+  assert.ok(SEED, 'しばり型になる種');
   const users = names.map((name) => {
-    const env = makeEnv('http://127.0.0.1:8080/yeah/?db=' + db + '#' + encodeURIComponent(PASS), errors, name);
+    const env = makeEnv('http://127.0.0.1:8080/yeah/?db=' + db + '&seed=' + SEED + '#' + encodeURIComponent(PASS), errors, name);
     env.name = name;
     for (const s of scripts) vm.runInContext(s, env.ctx, { filename: 'index.html' });
     return env;
@@ -131,6 +137,8 @@ test('画面: 3人で 入口→待合室（まぜこぜ・ゲスト）→お題�
 
     const t1 = await until(() => view().table, '開始');
     assert.equal(t1.meta.mode, 'mix');
+    assert.ok(t1.meta.rounds.some((r) => r.kind === 'shibari'), 'しばり型のラウンドがある（種の固定が効いている）');
+    let shibariChecked = false;
     for (let r = 0; r < 2; r++) {
       const round = view().table.meta.rounds[r];
       // お題発表
@@ -148,7 +156,7 @@ test('画面: 3人で 入口→待合室（まぜこぜ・ゲスト）→お題�
         } else {
           if (round.kind === 'shibari') {
             typeIn(fields[0], 'あ'.repeat(round.n + 1));
-            assert.ok(!btn(u, /これで出す/), 'しばりの文字数が違うと送れない');
+            assert.ok(!btn(u, /これで出す/), 'しばりの文字数が違うと送れない'); shibariChecked = true;
             assert.ok(has(u, /ちょうど/));
             typeIn(fields[0], 'あいうえおかき'.slice(0, round.n - 1) + String(k));
           } else typeIn(fields[0], 'おもしろ回答' + k);
@@ -199,6 +207,7 @@ test('画面: 3人で 入口→待合室（まぜこぜ・ゲスト）→お題�
       await until(() => server().hall && Object.values(server().hall).some((x) => x.r === r && x.by === target), '殿堂に書かれる（3人: 2人中1人で決定）');
       await timeUp();
     }
+    assert.ok(shibariChecked, 'しばりの文字数の確認が走った');
     // 意味当てクイズ（まぜこぜなので出る）
     await until(() => users.every((u) => has(u, /さいごに1問/)), '意味当てクイズ');
     const q = view().table.meta.quiz;

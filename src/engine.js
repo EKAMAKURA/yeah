@@ -23,7 +23,7 @@
 
   /** meta が正しくなければ理由の文字列 */
   function badMeta(meta) {
-    const ps = meta.players, n = ps.length;
+    const ps = Array.from(meta.players), n = ps.length; // Array.from で穴あきの配列も検査する
     if (n < MIN_PLAYERS || n > MAX_PLAYERS || new Set(ps).size !== n || !ps.every((p) => typeof p === 'string' && p)) return '参加者';
     const R = meta.rounds;
     if (!Array.isArray(R) || R.length !== ROUNDS) return 'お題';

@@ -222,6 +222,13 @@ test('開演の同時押しで1つ。決まっていない場所・形の違う�
   await assert.rejects(db.put(T + '/log/a0', { p: 'a', k: 'next', t: now }), Dn, 'f が要る');
   await assert.rejects(db.put(T + '/log/a0', { p: 'a', k: 'skip', f: 'x', t: now }), Dn, '種類');
   await assert.rejects(db.put('settings', { mode: 'xx', family: true }), Dn);
+  // 決まっていない子は葉の階層でも拒否（仕様 §4）
+  await assert.rejects(db.put(T + '/log/a0', { p: 'a', k: 'next', f: 'reveal:0:0', t: now, junk: 'x' }), Dn, 'log に余計な子');
+  await assert.rejects(db.put(T + '/answers/0/b/v0', { a: ['x'], t: now, junk: 'x' }), Dn, '回答に余計な子');
+  await assert.rejects(db.put(T + '/answers/0/b/v0', { a: { 0: 'x', foo: 'y' }, t: now }), Dn, '回答の a に余計な子');
+  await assert.rejects(db.put(T + '/votes/0/b', { first: 'a', t: now, junk: 1 }), Dn, '票に余計な子');
+  await assert.rejects(db.put('presence/a', { name: 'はは', lastSeen: 1, junk: 1 }), Dn, 'presence に余計な子');
+  await assert.rejects(db.put('custom/abcd1234', { text: 'x', by: 'a', name: 'は', t: now, junk: 1 }), Dn, 'お題に余計な子');
   assert.equal(await G.Actions.stamp(db, tid, 0, 'b', 'a', 2), true);
   assert.equal(await G.Actions.stamp(db, tid, 0, 'b', 'a', 3), false, 'スタンプは一度だけ');
   // お題の追加（作る・消すだけ）
@@ -255,6 +262,8 @@ test('もう一度・待合室への同時押しで1つ。止まった after は
   assert.equal(G.duty(cs[1].db.tree, table, st, table.after.t + G.AFTER_STALL - 1), null);
   assert.deepEqual(G.duty(cs[1].db.tree, table, st, table.after.t + G.AFTER_STALL), { kind: 'cleanup' });
   await assert.rejects(cs[1].db.put('tables/' + tid + '/answers/0/b/v0', { a: ['x'], t: F.SERVER_TIME }), F.DeniedError, 'after のあとは回答できない');
+  assert.equal(await G.Actions.hallVote(cs[0].db, tid, 0, 'b', 'a'), true, 'after のあとも current のあいだは殿堂入り！を押せる');
+  assert.equal(await G.Actions.writeHall(cs[0].db, tid, 0, 'b', { tid, r: 0, odai: 'お題', answer: 'こたえ', name: 'ちち', by: 'b', zabuton: 0, votes: 1, t: F.SERVER_TIME }), true, 'after のあとも殿堂は書ける');
   assert.equal(await G.Actions.cleanup(cs[1].db, tid), true);
   assert.equal(server().current, undefined);
 });

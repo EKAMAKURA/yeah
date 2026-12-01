@@ -21,9 +21,11 @@
     const optStr = (p, max) => "(!newData.child('" + p + "').exists() || (" + str(p, max) + '))';
     const enumOf = (p, vals) => '(' + vals.map((v) => "newData.child('" + p + "').val() === " + JSON.stringify(v)).join(' || ') + ')';
     const rOk = "($r === '0' || $r === '1')";
-    const vOk = '$v.matches(/^v[0-9]{1,2}$/)';
+    const vOk = '$v.matches(/^v[0-9][0-9]?$/)'; // 版は v0〜v99（RTDB の正規表現で {n,m} を使わない）
+    /** 決まった子だけを許す（ほかの子は拒否。仕様 §4「決まっていない場所は拒否」） */
+    const only = (names, extra) => { const o = {}; for (const n of names) o[n] = { '.validate': true }; o.$other = { '.validate': false }; return Object.assign(o, extra || {}); };
     return {
-      presence: { $pid: { '.write': true, '.validate': "newData.hasChildren(['name','lastSeen']) && " + str('name', 12) + " && newData.child('lastSeen').isNumber() && " + optStr('icon', 20) } },
+      presence: { $pid: Object.assign({ '.write': true, '.validate': "newData.hasChildren(['name','lastSeen']) && " + str('name', 12) + " && newData.child('lastSeen').isNumber() && " + optStr('icon', 20) }, only(['name', 'lastSeen', 'icon'])) },
       settings: {
         '.write': true,
         '.validate': "newData.hasChildren(['mode','family']) && " + enumOf('mode', MODES) + " && newData.child('family').isBoolean()",
@@ -37,54 +39,54 @@
       },
       // 家族が追加したお題（作る・消すだけ。上書き不可）
       custom: {
-        $id: {
+        $id: Object.assign({
           '.write': '!data.exists() || !newData.exists()',
-          '.validate': "$id.matches(/^[a-z0-9]{4,30}$/) && newData.hasChildren(['text','by','name','t']) && " + str('text', 80) + " && newData.child('text').val().length >= 1 && " + str('by', 40) + ' && ' + str('name', 24) + ' && ' + tNow,
-        },
+          '.validate': "$id.matches(/^[a-z0-9]+$/) && $id.length >= 4 && $id.length <= 30 && newData.hasChildren(['text','by','name','t']) && " + str('text', 80) + " && newData.child('text').val().length >= 1 && " + str('by', 40) + ' && ' + str('name', 24) + ' && ' + tNow,
+        }, only(['text', 'by', 'name', 't'])),
       },
       // 殿堂（作るのは current のゲームの分だけ。消すのは自由）
       hall: {
-        $key: {
+        $key: Object.assign({
           '.write': '!data.exists() || !newData.exists()',
-          '.validate': "$key.matches(/^[A-Za-z0-9_-]{4,80}$/) && newData.hasChildren(['tid','r','odai','answer','name','by','zabuton','votes','t']) && root.child('" + base + "/current').val() === newData.child('tid').val() && " +
+          '.validate': "$key.matches(/^[a-z0-9_]+$/) && $key.length >= 4 && $key.length <= 80 && newData.hasChildren(['tid','r','odai','answer','name','by','zabuton','votes','t']) && root.child('" + base + "/current').val() === newData.child('tid').val() && " +
             str('tid', 40) + ' && ' + enumOf('r', [0, 1]) + ' && ' + str('odai', 200) + ' && ' + str('answer', 80) + ' && ' + str('name', 24) + ' && ' + str('by', 40) +
             " && newData.child('zabuton').isNumber() && newData.child('votes').isNumber() && " + optStr('original', 60) + ' && ' + optStr('meaning', 200) + ' && ' + tNow,
-        },
+        }, only(['tid', 'r', 'odai', 'answer', 'name', 'by', 'zabuton', 'votes', 'original', 'meaning', 't'])),
       },
       tables: {
         $tid: {
           '.write': '!newData.exists()', // テーブルごと消す（中止・片付け）だけ
-          meta: {
+          meta: Object.assign({
             '.write': '!data.exists()',
-            '.validate': "newData.hasChildren(['players','names','host','mode','parents','rounds','ver','createdAt']) && newData.child('players/2').exists() && !newData.child('players/" + E.MAX_PLAYERS + "').exists() && newData.child('host').isString() && " + enumOf('mode', MODES) + " && newData.child('rounds/1').exists() && newData.child('parents/1').exists() && newData.child('ver').isNumber() && newData.child('createdAt').val() === now",
-          },
-          join: { $pid: { '.write': once(), '.validate': "newData.hasChildren(['name','t']) && " + str('name', 24) + ' && ' + optStr('icon', 20) + ' && ' + tNow } },
+            '.validate': "newData.hasChildren(['players','names','host','mode','parents','rounds','ver','createdAt']) && newData.child('players/2').exists() && !newData.child('players/" + E.MAX_PLAYERS + "').exists() && newData.child('host').isString() && " + enumOf('mode', MODES) + " && newData.child('rounds/1').exists() && !newData.child('rounds/2').exists() && newData.child('parents/1').exists() && newData.child('ver').isNumber() && newData.child('createdAt').val() === now",
+          }, only(['players', 'names', 'icons', 'host', 'mode', 'parents', 'rounds', 'quiz', 'ver', 'createdAt'])),
+          join: { $pid: Object.assign({ '.write': once(), '.validate': "newData.hasChildren(['name','t']) && " + str('name', 24) + ' && ' + optStr('icon', 20) + ' && ' + tNow }, only(['name', 'icon', 't'])) },
           answers: {
             $r: {
               $pid: {
-                $v: {
+                $v: Object.assign({
                   '.write': once(rOk + ' && ' + vOk),
-                  '.validate': "newData.hasChildren(['a','t']) && " + tNow + " && newData.child('a/0').isString() && newData.child('a/0').val().length <= 40 && (!newData.child('a/1').exists() || (newData.child('a/1').isString() && newData.child('a/1').val().length <= 40)) && !newData.child('a/2').exists()",
-                },
+                  '.validate': "newData.hasChildren(['a','t']) && " + tNow + " && newData.child('a/0').isString() && newData.child('a/0').val().length <= 40 && (!newData.child('a/1').exists() || (newData.child('a/1').isString() && newData.child('a/1').val().length <= 40))",
+                }, only(['t'], { a: only(['0', '1']) })),
               },
             },
           },
-          votes: { $r: { $pid: { '.write': once(rOk), '.validate': "newData.hasChildren(['first','t']) && " + str('first', 40) + ' && ' + optStr('second', 40) + ' && ' + tNow } } },
-          quiz: { $pid: { $v: { '.write': once(vOk), '.validate': "newData.hasChildren(['c','t']) && " + enumOf('c', [0, 1, 2, 3]) + ' && ' + tNow } } },
-          stamps: { $r: { $author: { $pid: { '.write': once(rOk), '.validate': "newData.hasChildren(['s','t']) && " + enumOf('s', [0, 1, 2, 3]) + ' && ' + tNow } } } },
+          votes: { $r: { $pid: Object.assign({ '.write': once(rOk), '.validate': "newData.hasChildren(['first','t']) && " + str('first', 40) + ' && ' + optStr('second', 40) + ' && ' + tNow }, only(['first', 'second', 't'])) } },
+          quiz: { $pid: { $v: Object.assign({ '.write': once(vOk), '.validate': "newData.hasChildren(['c','t']) && " + enumOf('c', [0, 1, 2, 3]) + ' && ' + tNow }, only(['c', 't'])) } },
+          stamps: { $r: { $author: { $pid: Object.assign({ '.write': once(rOk), '.validate': "newData.hasChildren(['s','t']) && " + enumOf('s', [0, 1, 2, 3]) + ' && ' + tNow }, only(['s', 't'])) } } },
           // 殿堂入り！（本人以外・1回）と、殿堂に書いた印。after のあとも current のあいだは書ける
-          hallVotes: { $r: { $author: { $pid: { '.write': '!data.exists() && ' + cur + ' && ' + rOk + ' && $pid !== $author', '.validate': "newData.hasChildren(['t']) && " + tNow } } } },
-          hallMade: { $r: { $author: { '.write': '!data.exists() && ' + cur + ' && ' + rOk, '.validate': "newData.hasChildren(['t']) && " + tNow } } },
+          hallVotes: { $r: { $author: { $pid: Object.assign({ '.write': '!data.exists() && ' + cur + ' && ' + rOk + ' && $pid !== $author', '.validate': "newData.hasChildren(['t']) && " + tNow }, only(['t'])) } } },
+          hallMade: { $r: { $author: Object.assign({ '.write': '!data.exists() && ' + cur + ' && ' + rOk, '.validate': "newData.hasChildren(['t']) && " + tNow }, only(['t'])) } },
           log: {
-            $i: {
+            $i: Object.assign({
               '.write': once('$i.matches(/^a[0-9]+$/)'),
               '.validate': "newData.hasChildren(['p','k','f','t']) && " + tNow + ' && ' + str('p', 40) + ' && ' + enumOf('k', E.KINDS) + ' && ' + str('f', 20),
-            },
+            }, only(['p', 'k', 'f', 't'])),
           },
-          after: {
+          after: Object.assign({
             '.write': '!data.exists() && ' + cur,
             '.validate': "newData.hasChildren(['k','by','t']) && " + tNow + ' && ' + enumOf('k', ['lobby', 'again']) + " && newData.child('by').isString()",
-          },
+          }, only(['k', 'by', 't'])),
           $other: { '.validate': false },
         },
       },
@@ -125,13 +127,15 @@
   }
   /** お題に入る家族の名前（既定の5つ＋ゲスト） */
   const familyNames = (settings) => O.FAMILY_DEFAULT.concat(cleanSettings(settings).guests);
+  /** 文字（コードポイント）で切る。絵文字を途中で割らない */
+  const cut = (s, n) => Array.from(String(s)).slice(0, n).join('');
   /** 殿堂に残す1件 */
   function hallEntry(D, table, st, r, author) {
     const round = table.meta.rounds[r], res = st.rounds[r];
     const hv = (table.hallVotes[r] && table.hallVotes[r][author]) || {};
     const e = {
       tid: table.id, r, odai: round.kind === 'koto' ? round.parts.map((p) => p.s).join('') : round.text,
-      answer: O.answerText(round, res.answers[author]).slice(0, 40), name: String(st.names[author] || '').slice(0, 12), by: author,
+      answer: cut(O.answerText(round, res.answers[author]), 40), name: cut(st.names[author] || '', 12), by: author,
       zabuton: res.zab[author] || 0, votes: E.hallStatus(st, r, author, hv).count, t: F.SERVER_TIME,
     };
     if (round.kind === 'koto' && D) { const it = D.kotowaza.items[round.koto]; e.original = it.original; e.meaning = it.meaning; }
@@ -203,7 +207,7 @@
       return a || b;
     },
     removeHall: (db, key) => db.remove('hall/' + key),
-    addCustom: (db, text, pid, name) => db.put('custom/' + F.newId(), { text: String(text).trim().slice(0, MAX_CUSTOM), by: pid, name: String(name).slice(0, 12), t: F.SERVER_TIME }),
+    addCustom: (db, text, pid, name) => db.put('custom/' + F.newId(), { text: cut(String(text).trim(), MAX_CUSTOM), by: pid, name: cut(name, 12), t: F.SERVER_TIME }),
     removeCustom: (db, id) => db.remove('custom/' + id),
     /** 記録（next・to）を i 番に書く */
     act: (db, tid, i, a) => tryPut(db, 'tables/' + tid + '/log/a' + i, { p: a.p, k: a.k, f: a.f, t: F.SERVER_TIME }),
